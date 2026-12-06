@@ -1,11 +1,15 @@
 @use '@adrienlcp/styles/accessibility'
 @use '@adrienlcp/styles/reduced-motion.css'
 @use '@adrienlcp/styles/reset.css'
+@use '@adrienlcp/styles/skeleton'
 @use './focus'
 @use './fonts'
 @use './tokens'
 @use './typography'
 @use './layout'
+
+// The names NavigationStage, Main and the region skeletons give their pictures: the arriving one fades in over the leaving one.
+@include skeleton.view-transitions
 
 @property --transition-fast
   syntax: '<time>'

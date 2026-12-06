@@ -21,7 +21,7 @@ const keepBackgroundClicksInert = (
 export const Main: React.FC<
   Omit<React.ComponentProps<'main'>, 'id' | 'onMouseDown' | 'tabIndex'>
 > = (props) => (
-  <ViewTransition default='none' enter='auto' exit='auto'>
+  <ViewTransition default='none' enter='fade-reveal' exit='fade-leave'>
     <main
       {...props}
       id={MAIN_ID}

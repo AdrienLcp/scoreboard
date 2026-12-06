@@ -35,11 +35,15 @@ export const skeletonFor = {
   [paths.wallPairing]: WallPairingPageSkeleton
 } satisfies Record<RoutedPath, React.FC>
 
+/** The route a pathname opens, so two addresses of one page swap nothing; `null` for one no route names. */
+export const pageAt = (pathname: string): RoutedPath | null =>
+  Object.values(paths).find(
+    (candidate) => matchPath(candidate, pathname) !== null
+  ) ?? null
+
 /** The skeleton of the page a pathname leads to, or `null` for one no route names. */
 export const skeletonAt = (pathname: string): React.FC | null => {
-  const path = Object.values(paths).find(
-    (candidate) => matchPath(candidate, pathname) !== null
-  )
+  const path = pageAt(pathname)
 
-  return path === undefined ? null : skeletonFor[path]
+  return path === null ? null : skeletonFor[path]
 }

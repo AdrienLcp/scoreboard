@@ -1,10 +1,8 @@
-@layer components
-  .guide-skeleton-lines
-    display: grid
-    gap: var(--space-xs)
+@use '@adrienlcp/styles/skeleton'
 
+@layer components
   .guide-skeleton-line
-    height: 1.1rem
+    @include skeleton.line
 
   .guide-skeleton-short
     width: 60%

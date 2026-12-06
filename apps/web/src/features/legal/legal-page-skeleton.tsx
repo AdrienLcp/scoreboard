@@ -18,7 +18,7 @@ export const LegalPageSkeleton: React.FC = () => (
     </header>
     <div className='legal-document'>
       <Bone className='legal-skeleton-title' />
-      <div className='legal-intro legal-skeleton-lines'>
+      <div className='legal-intro'>
         <Bone className='legal-skeleton-line' />
         <Bone className='legal-skeleton-line legal-skeleton-short' />
       </div>

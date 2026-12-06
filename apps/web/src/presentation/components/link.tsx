@@ -2,8 +2,6 @@ import { composeClassName } from '@adrienlcp/react-aria'
 import type React from 'react'
 import { Link as AriaLink, type LinkProps } from 'react-aria-components'
 
-import { useIsNavigatingTo } from '@/infrastructure/router/navigation'
-
 import type { ButtonVariant } from './button'
 
 import './button.sass'
@@ -19,7 +17,7 @@ type ButtonLinkProps = LinkProps & {
   variant?: ButtonVariant
 }
 
-/** A navigation drawn as a button: the action moves the user to another screen, and says it is pending while that screen loads. */
+/** A navigation drawn as a button: the action moves the user to another screen, and is drawn pending while that screen loads (`AriaRouterProvider` marks it `data-pending`). */
 export const ButtonLink: React.FC<ButtonLinkProps> = ({
   className,
   variant = 'secondary',
@@ -28,7 +26,6 @@ export const ButtonLink: React.FC<ButtonLinkProps> = ({
   <AriaLink
     {...props}
     className={composeClassName(className, 'button', variant)}
-    data-pending={useIsNavigatingTo(props.href) || undefined}
   />
 )
 

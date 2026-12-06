@@ -1,14 +1,12 @@
+@use '@adrienlcp/styles/skeleton'
+
 @layer components
   .legal-skeleton-title
     height: 2rem
     width: 70%
 
-  .legal-skeleton-lines
-    display: grid
-    gap: var(--space-xs)
-
   .legal-skeleton-line
-    height: 1.1rem
+    @include skeleton.line
 
   .legal-skeleton-short
     width: 55%

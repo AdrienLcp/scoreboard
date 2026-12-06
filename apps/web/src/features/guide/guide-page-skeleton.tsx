@@ -22,7 +22,7 @@ export const GuidePageSkeleton: React.FC = () => {
       </header>
       <div className='guide-document'>
         <h1 className='guide-title'>{translate('guide.title')}</h1>
-        <div className='guide-lead guide-skeleton-lines'>
+        <div className='guide-lead'>
           <Bone className='guide-skeleton-line' />
           <Bone className='guide-skeleton-line guide-skeleton-short' />
         </div>

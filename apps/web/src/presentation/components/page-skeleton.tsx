@@ -1,7 +1,8 @@
 import { WaitingStatus } from '@adrienlcp/react'
 import type React from 'react'
 import {
-  startTransition,
+  createContext,
+  use,
   useLayoutEffect,
   useState,
   ViewTransition
@@ -14,13 +15,13 @@ import { Main } from './main'
 
 import './page-skeleton.sass'
 
-/** Waits on screen now — skeletons, a navigation not yet past its beat — and since when one has been: a skeleton taking another's place (the page's code arrived, its data has not) carries on the fade the wait began instead of starting it again. */
+/** Waits on screen now — skeletons — and since when one has been: a skeleton taking another's place (the page's code arrived, its data has not) carries on the fade the wait began instead of starting it again. */
 let waitsShown = 0
 let waitingSince = 0
 
-const holdWait = (): (() => void) => {
+const holdWait = (since: number): (() => void) => {
   if (waitsShown === 0) {
-    waitingSince = performance.now()
+    waitingSince = since
   }
   waitsShown += 1
 
@@ -29,46 +30,36 @@ const holdWait = (): (() => void) => {
   }
 }
 
+const HasWaitedContext = createContext(false)
+
+/** Around a skeleton `NavigationStage` draws: the navigation already waited its beat, so the skeleton stands at once, its arrival the view transition's. */
+export const HasWaited: React.FC<{ children: React.ReactNode }> = ({
+  children
+}) => <HasWaitedContext value>{children}</HasWaitedContext>
+
 /** How long a wait has already been on screen when this skeleton comes, as the style that carries its fade on. */
 const useCarriedFade = (): React.CSSProperties | undefined => {
-  const [shownFor] = useState(() =>
-    waitsShown > 0 ? performance.now() - waitingSince : null
+  const hasWaited = use(HasWaitedContext)
+  const [shownFor] = useState(() => {
+    if (waitsShown > 0) {
+      return performance.now() - waitingSince
+    }
+
+    return hasWaited ? Number.POSITIVE_INFINITY : null
+  })
+
+  useLayoutEffect(
+    () => holdWait(hasWaited ? Number.NEGATIVE_INFINITY : performance.now()),
+    [hasWaited]
   )
 
-  useLayoutEffect(holdWait, [])
+  if (shownFor === null) {
+    return undefined
+  }
 
-  return shownFor === null
-    ? undefined
-    : { '--skeleton-shown-for': `${Math.round(shownFor)}ms` }
-}
-
-/** Under this, a wait shows nothing new: the screen being left stays up, and the press that started it says it is pending. */
-const WAIT_BEAT_MS = 250
-
-/** Whether a wait has outlasted its beat, so the skeleton of what comes may take the screen. */
-export const useIsWaitingPastABeat = (isWaiting: boolean): boolean => {
-  const [isPastABeat, setIsPastABeat] = useState(false)
-
-  useLayoutEffect(() => {
-    if (!isWaiting) {
-      return
-    }
-
-    const releaseWait = holdWait()
-    const beat = setTimeout(() => {
-      startTransition(() => {
-        setIsPastABeat(true)
-      })
-    }, WAIT_BEAT_MS)
-
-    return () => {
-      clearTimeout(beat)
-      releaseWait()
-      setIsPastABeat(false)
-    }
-  }, [isWaiting])
-
-  return isWaiting && isPastABeat
+  return Number.isFinite(shownFor)
+    ? { '--skeleton-shown-for': `${Math.round(shownFor)}ms` }
+    : { animation: 'none' }
 }
 
 type PageSkeletonProps = {
@@ -114,7 +105,7 @@ export const RegionSkeleton: React.FC<PageSkeletonProps> = ({
 
   return (
     <>
-      <ViewTransition default='none' exit='auto'>
+      <ViewTransition default='none' exit='fade-leave'>
         <div
           aria-hidden
           className={withClass('page-skeleton', className)}
@@ -132,7 +123,7 @@ export const RegionSkeleton: React.FC<PageSkeletonProps> = ({
 export const Revealed: React.FC<{ children: React.ReactNode }> = ({
   children
 }) => (
-  <ViewTransition default='none' enter='auto'>
+  <ViewTransition default='none' enter='fade-reveal'>
     {children}
   </ViewTransition>
 )

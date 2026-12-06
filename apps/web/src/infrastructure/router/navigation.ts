@@ -226,7 +226,7 @@ export const useUmpireCodeParam = (): UmpireCode | null => {
 
 export const useCurrentPath = (): string => useLocation().pathname
 
-/** Whether the page `href` leads to is the one still loading, so the press that asked for it can say so. */
+/** Whether the page `href` leads to is the one still loading, so a form's press that asked for it can say so; a link is marked `data-pending` by `AriaRouterProvider`. */
 export const useIsNavigatingTo = (href: string | undefined): boolean => {
   const { location } = useNavigation()
 
