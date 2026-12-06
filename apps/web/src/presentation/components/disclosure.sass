@@ -1,4 +1,8 @@
 @layer components
+  // react-aria hides a closed panel from a layout effect, which a view transition runs a frame after the panel is drawn: hidden from that first frame, or the page under it jumps up as it closes.
+  .disclosure:not([data-expanded]) > .disclosure-panel
+    content-visibility: hidden
+
   .disclosure-panel > *
     opacity: 0
     transition: opacity var(--transition-base, 0s) var(--ease-out), translate var(--transition-base, 0s) var(--ease-out)
