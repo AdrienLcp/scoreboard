@@ -7,10 +7,10 @@ export const DAYS_PLURAL = {
 /** The reference dictionary: its keys are the type every other locale is checked against. */
 export const FR_DICTIONARY = defineDictionary({
   app: {
+    loading: 'Chargement…',
     name: 'Scoreboard'
   },
   club: {
-    loading: 'Ouverture du club…',
     offline: 'Le serveur ne répond pas. Vérifiez la connexion puis réessayez.'
   },
   connection: {
@@ -388,7 +388,6 @@ export const FR_DICTIONARY = defineDictionary({
     home: 'Retour à l’accueil',
     notTheTv: 'Ce n’est pas l’écran de la salle ?',
     offline: 'Pas de connexion. Nouvel essai dans un instant…',
-    opening: 'Préparation du code…',
     qrLabel: 'QR code pour brancher cet écran',
     scanHint: 'Ou scannez-le avec le téléphone de l’organisateur',
     title: 'Cet écran attend sa rencontre'

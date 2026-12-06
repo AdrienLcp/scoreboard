@@ -1,5 +1,11 @@
 import ReconnectingWebSocket from 'partysocket/ws'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState
+} from 'react'
 
 import type {
   ClientMessage,
@@ -118,19 +124,27 @@ export const useEventSocket = ({
           return
         }
 
-        if (decoded.message.type === 'error') {
-          setError(decoded.message)
+        const { message } = decoded
 
-          if (decoded.message.fatal) {
-            hasGivenUp = true
-            setStatus('refused')
-            socket.close()
-          }
-
-          return
+        if (message.type === 'error' && message.fatal) {
+          hasGivenUp = true
+          socket.close()
         }
 
-        forwardMessage(decoded.message)
+        // A transition, so the screen a frame changes cross-fades from its skeleton instead of cutting to it.
+        startTransition(() => {
+          if (message.type !== 'error') {
+            forwardMessage(message)
+
+            return
+          }
+
+          setError(message)
+
+          if (message.fatal) {
+            setStatus('refused')
+          }
+        })
       },
       { signal: listening.signal }
     )

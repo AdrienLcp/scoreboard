@@ -265,7 +265,6 @@ export const FR_CLUB_DICTIONARY = defineDictionary({
       home: 'Notre équipe',
       keepLineup: 'Garder cette composition pour la prochaine rencontre',
       lineup: 'Composition',
-      loading: 'Ouverture du club…',
       noClub:
         'Préparez une fois les équipes du club\u00a0: chaque rencontre se crée ensuite en deux choix.',
       noOpponent: 'Ajoutez un club adverse',

@@ -34,6 +34,12 @@
       color: var(--ink-dim)
       cursor: not-allowed
 
+    /// A press whose answer is on the way: drawn disabled, the pointer saying it is working.
+    &[data-pending]
+      box-shadow: inset 0 0 0 var(--stroke-bold) var(--surface-high)
+      color: var(--ink-dim)
+      cursor: progress
+
     &.primary
       @include typography.strong
 
@@ -47,7 +53,7 @@
         background: var(--ink)
         filter: brightness(0.92)
 
-      &[data-disabled]
+      &[data-disabled], &[data-pending]
         background: var(--surface-raised)
         color: var(--ink-dim)
 

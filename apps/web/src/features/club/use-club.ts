@@ -1,5 +1,5 @@
 import { Result } from '@adrienlcp/result'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type {
   ClubCode,
@@ -51,17 +51,18 @@ const storedCode = (): ClubCode | null => {
  */
 let clubState: ClubState = { status: 'none' }
 let openReaders = 0
-const listeners = new Set<() => void>()
+/** Each told whether the change reveals the club, or that it is not there, after a wait. */
+const listeners = new Set<(isReveal: boolean) => void>()
 
-const setClubState = (next: ClubState) => {
+const setClubState = (next: ClubState, { isReveal = false } = {}) => {
   clubState = next
 
   for (const listener of listeners) {
-    listener()
+    listener(isReveal)
   }
 }
 
-const subscribe = (listener: () => void) => {
+const subscribe = (listener: (isReveal: boolean) => void) => {
   listeners.add(listener)
 
   return () => {
@@ -69,29 +70,30 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-const readClubState = (): ClubState => clubState
-
 const load = async (code: ClubCode) => {
   setClubState({ status: 'loading' })
   const read = await readClub(code)
 
   if (read.status === 'success') {
     writeClubCode(code)
-    setClubState({
-      code,
-      isUnsaved: false,
-      previous: null,
-      record: read.data,
-      status: 'ready'
-    })
+    setClubState(
+      {
+        code,
+        isUnsaved: false,
+        previous: null,
+        record: read.data,
+        status: 'ready'
+      },
+      { isReveal: true }
+    )
 
     return
   }
 
-  setClubState({
-    code,
-    status: read.error === 'network' ? 'offline' : 'missing'
-  })
+  setClubState(
+    { code, status: read.error === 'network' ? 'offline' : 'missing' },
+    { isReveal: true }
+  )
 }
 
 const commit = (
@@ -135,11 +137,31 @@ const edit = (apply: (record: ClubRecord) => ClubRecord) => {
  * undone in one tap.
  */
 export const useClub = (scannedCode: ClubCode | null = null) => {
-  const state = useSyncExternalStore(subscribe, readClubState)
   const [opening] = useState(() => ({
     code: scannedCode ?? storedCode(),
     isScanned: scannedCode !== null
   }))
+  // A club on its way is drawn as loading from the first frame, never as the first visit's welcome.
+  const [state, setState] = useState<ClubState>(() =>
+    openReaders === 0 && opening.code !== null
+      ? { status: 'loading' }
+      : clubState
+  )
+
+  // Not useSyncExternalStore: its updates are never transitions, and the club arriving cross-fades from its skeleton.
+  useEffect(() => {
+    setState(clubState)
+
+    return subscribe((isReveal) => {
+      const next = clubState
+
+      if (isReveal) {
+        startTransition(() => setState(next))
+      } else {
+        setState(next)
+      }
+    })
+  }, [])
 
   useEffect(() => {
     openReaders += 1

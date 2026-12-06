@@ -1,6 +1,7 @@
 import type { Result } from '@adrienlcp/result'
 import {
   readRecognizedText,
+  readStoredText,
   removeStored,
   type StorageReadError,
   type StorageWriteError,
@@ -17,6 +18,13 @@ const isClubCode = (stored: string): stored is ClubCode =>
 /** The code of the club this device prepares days for, if any. */
 export const readClubCode = (): Result<ClubCode | null, StorageReadError> =>
   readRecognizedText({ isRecognized: isClubCode, key: CLUB_CODE_KEY })
+
+/** Whether a club is kept here, unchecked: enough to draw the right skeleton before the code is read. */
+export const isClubCodeStored = (): boolean => {
+  const read = readStoredText(CLUB_CODE_KEY)
+
+  return read.status === 'success' && read.data !== null
+}
 
 export const writeClubCode = (
   code: ClubCode

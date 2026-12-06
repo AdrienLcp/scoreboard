@@ -9,6 +9,7 @@ import { useUmpireTranslate } from '@/features/umpire/use-umpire-translate'
 import {
   umpirePathFor,
   useEventIdParam,
+  useIsNavigatingTo,
   useNavigateTo
 } from '@/infrastructure/router/navigation'
 import { BrandMark } from '@/presentation/components/brand-mark'
@@ -39,6 +40,11 @@ export const UmpireEntryPage: React.FC = () => {
   const [typed, setTyped] = useState('')
   const [isSubmitted, setIsSubmitted] = useState(false)
   const code = parseUmpireCode(typed)
+  const consolePath =
+    eventId === null || code === null
+      ? undefined
+      : umpirePathFor({ code, eventId })
+  const isOpening = useIsNavigatingTo(consolePath)
   const problem =
     typed === ''
       ? translate('umpire.entry.missing')
@@ -53,8 +59,8 @@ export const UmpireEntryPage: React.FC = () => {
           event.preventDefault()
           setIsSubmitted(true)
 
-          if (eventId !== null && code !== null) {
-            navigateTo(umpirePathFor({ code, eventId }))
+          if (consolePath !== undefined) {
+            navigateTo(consolePath)
           }
         }}
       >
@@ -87,7 +93,7 @@ export const UmpireEntryPage: React.FC = () => {
             {problem}
           </FieldError>
         </TextField>
-        <Button type='submit' variant='primary'>
+        <Button isPending={isOpening} type='submit' variant='primary'>
           {translate('umpire.entry.submit')}
         </Button>
         {eventId === null ? (

@@ -24,39 +24,42 @@ type FeedMessageProps = {
   status?: SocketStatus
   /** The tab's title. */
   title: string
+  /** The skeleton of the screen the event will fill, drawn while the socket is still on its way. */
+  waiting?: React.ReactNode
 }
 
-/** What a screen shows before its event arrives, or when it cannot: one calm sentence. */
+/** What a screen shows before its event arrives — its skeleton — or when it cannot: one calm sentence. */
 export const FeedMessage: React.FC<FeedMessageProps> = ({
   error = null,
   message,
   status,
-  title
+  title,
+  waiting = null
 }) => {
   const translate = useTranslate()
   const failure =
     message ?? (error === null ? null : translate(protocolErrorKey(error.code)))
   const isWaiting = failure === null && status !== 'refused'
 
+  if (isWaiting) {
+    return (
+      <>
+        <DocumentTitle>{title}</DocumentTitle>
+        {waiting}
+      </>
+    )
+  }
+
   return (
     <Main className='feed-message'>
       <DocumentTitle>{title}</DocumentTitle>
       <div className='feed-message-body'>
         <BrandMark />
-        {isWaiting ? (
-          <p className='feed-message-text' role='status'>
-            <Icon className='feed-message-sync' name='sync' />
-            {translate(socketStatusKey(status ?? 'connecting'))}
-          </p>
-        ) : (
-          <>
-            <p className='feed-message-text' role='alert'>
-              <Icon name='alert' />
-              {failure ?? translate(socketStatusKey('refused'))}
-            </p>
-            <TextLink href={paths.home}>{translate('notFound.home')}</TextLink>
-          </>
-        )}
+        <p className='feed-message-text' role='alert'>
+          <Icon name='alert' />
+          {failure ?? translate(socketStatusKey('refused'))}
+        </p>
+        <TextLink href={paths.home}>{translate('notFound.home')}</TextLink>
       </div>
     </Main>
   )

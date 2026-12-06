@@ -1,5 +1,5 @@
 import type React from 'react'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useState, ViewTransition } from 'react'
 
 import type { DirectoryClub } from '@scoreboard/protocol/club-record'
 
@@ -13,12 +13,14 @@ import { BrandMark } from '@/presentation/components/brand-mark'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
 import { Main } from '@/presentation/components/main'
+import { RegionSkeleton } from '@/presentation/components/page-skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { FirstRun } from './first-run'
 import { HallScreenSection } from './hall-screen-section'
 import { homeDocumentTitle } from './home-document-title'
+import { HomeLayoutBones } from './home-page-skeleton'
 import { JoinEventForm } from './join-event-form'
 
 import './home-page.sass'
@@ -51,42 +53,50 @@ const HomeBar: React.FC<{
   const translate = useTranslate()
 
   return (
-    <header className='home-bar' data-club={club === null ? undefined : true}>
-      <div className='home-bar-in'>
-        {club === null ? (
-          <BrandMark />
-        ) : (
-          <span className='home-club'>
-            {club.logoUrl === null ? null : (
-              <img alt='' className='home-club-logo' src={club.logoUrl} />
-            )}
-            <span className='home-club-name'>{club.name}</span>
-          </span>
-        )}
-        <div className='home-bar-actions'>
-          <ButtonLink
-            aria-label={translate('home.guide')}
-            href={paths.guide}
-            variant='quiet'
-          >
-            <Icon name='guide' />
-            <span className='home-bar-label'>{translate('home.guide')}</span>
-          </ButtonLink>
-          {hasScreenLink ? (
+    // Keyed by the club, so its name and stripes cross-fade in over the app's mark as the club arrives.
+    <ViewTransition
+      default='none'
+      enter='auto'
+      exit='auto'
+      key={club === null ? 'app' : club.id}
+    >
+      <header className='home-bar' data-club={club === null ? undefined : true}>
+        <div className='home-bar-in'>
+          {club === null ? (
+            <BrandMark />
+          ) : (
+            <span className='home-club'>
+              {club.logoUrl === null ? null : (
+                <img alt='' className='home-club-logo' src={club.logoUrl} />
+              )}
+              <span className='home-club-name'>{club.name}</span>
+            </span>
+          )}
+          <div className='home-bar-actions'>
             <ButtonLink
-              aria-label={translate('home.display')}
-              href={paths.wall}
+              aria-label={translate('home.guide')}
+              href={paths.guide}
               variant='quiet'
             >
-              <Icon name='display' />
-              <span className='home-bar-label'>
-                {translate('home.display')}
-              </span>
+              <Icon name='guide' />
+              <span className='home-bar-label'>{translate('home.guide')}</span>
             </ButtonLink>
-          ) : null}
+            {hasScreenLink ? (
+              <ButtonLink
+                aria-label={translate('home.display')}
+                href={paths.wall}
+                variant='quiet'
+              >
+                <Icon name='display' />
+                <span className='home-bar-label'>
+                  {translate('home.display')}
+                </span>
+              </ButtonLink>
+            ) : null}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </ViewTransition>
   )
 }
 
@@ -131,11 +141,9 @@ export const HomePage: React.FC = () => {
       ) : (
         <Suspense
           fallback={
-            <div className='home-layout'>
-              <div className='home-lead'>
-                <p className='home-summary'>{translate('club.loading')}</p>
-              </div>
-            </div>
+            <RegionSkeleton className='home-layout'>
+              <HomeLayoutBones />
+            </RegionSkeleton>
           }
         >
           <ClubHome

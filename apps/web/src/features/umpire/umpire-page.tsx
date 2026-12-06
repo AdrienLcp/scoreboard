@@ -39,6 +39,7 @@ import { DisciplinePanel } from './discipline-panel'
 import { EndMatchPanel } from './end-match-panel'
 import { pointHistoryOf, undoTargetSideOf } from './point-history'
 import { PointTarget } from './point-target'
+import { UmpirePageSkeleton } from './umpire-page-skeleton'
 import { useScoreShortcuts } from './use-score-shortcuts'
 import { useUmpireConsole } from './use-umpire-console'
 
@@ -86,6 +87,7 @@ const UmpireConsole: React.FC<{ code: UmpireCode; eventId: EventId }> = ({
         error={umpire.error}
         status={umpire.status}
         title={translate('umpire.title')}
+        waiting={<UmpirePageSkeleton />}
       />
     )
   }

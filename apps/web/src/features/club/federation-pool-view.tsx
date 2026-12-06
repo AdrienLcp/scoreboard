@@ -1,3 +1,4 @@
+import { WaitingStatus } from '@adrienlcp/react'
 import type React from 'react'
 
 import type { ChampionshipPool } from '@scoreboard/protocol/championship'
@@ -285,6 +286,9 @@ const pointsOf = (
 ): number | null =>
   players.find((player) => player.name === name)?.points ?? null
 
+/** A sheet's games while the FFTT answers, a row each. */
+const SHEET_SKELETON_ROWS = [1, 2, 3, 4] as const
+
 /** The encounter's sheet as the FFTT holds it: each game, its players and sets, the winner in ink. */
 const FederationSheet: React.FC<{
   reference: FederationEncounterReference
@@ -294,10 +298,16 @@ const FederationSheet: React.FC<{
 
   if (state === null || state.status === 'loading') {
     return (
-      <p className='federation-season-notice'>
-        <Icon name='sync' />
-        {translate('club.federation.season.sheetLoading')}
-      </p>
+      <div className='federation-sheet'>
+        <div aria-hidden='true' className='federation-season-skeleton'>
+          {SHEET_SKELETON_ROWS.map((row) => (
+            <i key={row} />
+          ))}
+        </div>
+        <WaitingStatus
+          label={translate('club.federation.season.sheetLoading')}
+        />
+      </div>
     )
   }
 

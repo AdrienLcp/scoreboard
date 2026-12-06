@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import type { PairedWall } from '@scoreboard/protocol/routes'
 
+import { DisplayPageSkeleton } from '@/features/display/display-page-skeleton'
 import { pageOrigin } from '@/infrastructure/browser'
 import { warnOnFailure } from '@/infrastructure/diagnostics'
 import {
@@ -26,6 +27,7 @@ import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { useWallPairing } from './use-wall-pairing'
+import { WallPageSkeleton } from './wall-page-skeleton'
 
 import './wall-page.sass'
 
@@ -60,6 +62,10 @@ const WaitingWall: React.FC = () => {
     replaceWith(pathOfWall(wall))
   })
 
+  if (view.status === 'opening') {
+    return <WallPageSkeleton />
+  }
+
   return (
     <Main className='wall-page'>
       <DocumentTitle>{translate('wall.title')}</DocumentTitle>
@@ -82,9 +88,7 @@ const WaitingWall: React.FC = () => {
           />
         ) : (
           <p className='wall-status' role='status'>
-            {translate(
-              view.status === 'offline' ? 'wall.offline' : 'wall.opening'
-            )}
+            {translate('wall.offline')}
           </p>
         )}
       </div>
@@ -96,7 +100,7 @@ const WaitingWall: React.FC = () => {
  * What a TV opens first: a code and a QR code for the organiser, then the
  * event's display as soon as they claim it. Several screens pair the same
  * event one after the other. A TV paired once goes straight back to its
- * display on the next visit.
+ * display on the next visit, drawing that display's skeleton on the way.
  */
 export const WallPage: React.FC = () => {
   const replaceWith = useReplaceWith()
@@ -109,5 +113,5 @@ export const WallPage: React.FC = () => {
     }
   }, [remembered, replaceWith])
 
-  return remembered === null ? <WaitingWall /> : null
+  return remembered === null ? <WaitingWall /> : <DisplayPageSkeleton />
 }

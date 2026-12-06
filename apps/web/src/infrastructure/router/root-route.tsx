@@ -4,11 +4,15 @@ import {
   Outlet,
   ScrollRestoration,
   useHref,
-  useNavigate
+  useNavigate,
+  useNavigation
 } from 'react-router'
 
+import { useIsWaitingPastABeat } from '@/presentation/components/page-skeleton'
 import { RouterProvider } from '@/presentation/components/router-provider'
 import { SiteFooter } from '@/presentation/components/site-footer'
+
+import { skeletonAt } from './route-skeletons'
 
 declare module 'react-aria-components' {
   interface RouterConfig {
@@ -36,6 +40,16 @@ const ignoreSupersededNavigation = (error: unknown): void => {
   throw error
 }
 
+/** The page, or once a navigation has outlasted its beat, the skeleton of the page it leads to. */
+const RoutedPage: React.FC = () => {
+  const { location } = useNavigation()
+  const isPastABeat = useIsWaitingPastABeat(location !== undefined)
+  const PendingSkeleton =
+    location !== undefined && isPastABeat ? skeletonAt(location.pathname) : null
+
+  return PendingSkeleton === null ? <Outlet /> : <PendingSkeleton />
+}
+
 export const RootRoute: React.FC = () => {
   const navigate = useNavigate()
 
@@ -48,7 +62,7 @@ export const RootRoute: React.FC = () => {
         )
       }}
     >
-      <Outlet />
+      <RoutedPage />
       <SiteFooter />
       <ScrollRestoration />
     </RouterProvider>

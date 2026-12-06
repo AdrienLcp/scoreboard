@@ -5,8 +5,7 @@ import { NotFoundPage } from '@/features/not-found/not-found-page'
 import { paths } from './navigation'
 import { RootRoute } from './root-route'
 import { ErrorScreen } from './route-error'
-
-type RoutedPath = (typeof paths)[keyof typeof paths]
+import { type RoutedPath, skeletonFor } from './route-skeletons'
 
 const pageFor = {
   [paths.club]: async () => ({
@@ -54,17 +53,17 @@ const pageFor = {
   })
 } satisfies Record<RoutedPath, RouteObject['lazy']>
 
-/** Nothing while the first page's code loads: the served document already shows the field colour. */
-const RouteFallback = () => null
-
 export const routes: RouteObject[] = [
   {
     Component: RootRoute,
     children: [
-      ...Object.values(paths).map((path) => ({ lazy: pageFor[path], path })),
+      ...Object.values(paths).map((path) => ({
+        HydrateFallback: skeletonFor[path],
+        lazy: pageFor[path],
+        path
+      })),
       { Component: NotFoundPage, path: '*' }
     ],
-    ErrorBoundary: ErrorScreen,
-    HydrateFallback: RouteFallback
+    ErrorBoundary: ErrorScreen
   }
 ]

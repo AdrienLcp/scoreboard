@@ -6,6 +6,7 @@ import { eventIdSchema } from '@scoreboard/protocol/identifiers'
 import {
   spectatorPathFor,
   umpireEntryPathFor,
+  useIsNavigatingTo,
   useNavigateTo
 } from '@/infrastructure/router/navigation'
 import { Button } from '@/presentation/components/button'
@@ -38,6 +39,14 @@ export const JoinEventForm: React.FC = () => {
   const [typed, setTyped] = useState('')
   const [isSubmitted, setIsSubmitted] = useState(false)
   const eventId = eventIdSchema.safeParse(eventCodeIn(typed))
+  const followPath = eventId.success
+    ? spectatorPathFor(eventId.data)
+    : undefined
+  const umpirePath = eventId.success
+    ? umpireEntryPathFor(eventId.data)
+    : undefined
+  const isOpeningFollow = useIsNavigatingTo(followPath)
+  const isOpeningUmpire = useIsNavigatingTo(umpirePath)
   const goTo = (pathFor: (id: string) => string) => {
     setIsSubmitted(true)
 
@@ -84,8 +93,13 @@ export const JoinEventForm: React.FC = () => {
               </FieldError>
             </TextField>
             <div className='home-join-actions'>
-              <Button type='submit'>{translate('home.join.follow')}</Button>
-              <Button onPress={() => goTo(umpireEntryPathFor)}>
+              <Button isPending={isOpeningFollow} type='submit'>
+                {translate('home.join.follow')}
+              </Button>
+              <Button
+                isPending={isOpeningUmpire}
+                onPress={() => goTo(umpireEntryPathFor)}
+              >
                 {translate('home.join.umpire')}
               </Button>
             </div>

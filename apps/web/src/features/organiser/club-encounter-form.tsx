@@ -41,6 +41,11 @@ import {
 import { Form } from '@/presentation/components/form'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
+import {
+  Bone,
+  RegionSkeleton,
+  Revealed
+} from '@/presentation/components/page-skeleton'
 import { Switch } from '@/presentation/components/switch'
 
 import { ChoiceField } from './choice-field'
@@ -149,15 +154,21 @@ export const ClubEncounterForm: React.FC<ClubEncounterFormProps> = ({
   const [keepsLineup, setKeepsLineup] = useState(true)
   const [dayPlayers, setDayPlayers] = useState<DayPlayers>(NO_DAY_PLAYERS)
 
+  if (state.status === 'loading') {
+    return (
+      <RegionSkeleton className='organiser-panel club-encounter-form'>
+        <Bone className='club-encounter-skeleton-field' />
+        <Bone className='club-encounter-skeleton-field' />
+        <Bone className='club-encounter-skeleton-field' />
+      </RegionSkeleton>
+    )
+  }
+
   if (state.status !== 'ready') {
     return (
       <div className='organiser-panel club-encounter-form'>
         <p className='organiser-note'>
-          {translate(
-            state.status === 'loading'
-              ? 'organiser.clubEncounter.loading'
-              : 'organiser.clubEncounter.noClub'
-          )}
+          {translate('organiser.clubEncounter.noClub')}
         </p>
         <ButtonLink href={clubPath}>
           <Icon name='open' />
@@ -214,199 +225,201 @@ export const ClubEncounterForm: React.FC<ClubEncounterFormProps> = ({
     })
 
   return (
-    <Form
-      className='organiser-panel club-encounter-form'
-      onSubmit={(event) => {
-        event.preventDefault()
+    <Revealed>
+      <Form
+        className='organiser-panel club-encounter-form'
+        onSubmit={(event) => {
+          event.preventDefault()
 
-        if (home === null || away === null) {
-          return
-        }
+          if (home === null || away === null) {
+            return
+          }
 
-        onSave(
-          withDayPlayers(
-            addClubEncounter({
-              away: {
-                ...away,
-                team: { ...away.team, lineup: [...awayLineup] }
-              },
-              awayColour: away.team.colour,
-              encounterId: newEncounterId(),
-              home: {
-                ...home,
-                team: { ...home.team, lineup: [...homeLineup] }
-              },
-              newMatchId,
-              setup,
-              tables
-            }),
-            dayPlayers,
-            [...homeLineup, ...awayLineup]
-          )
-        )
-
-        const keptHome = directoryOnly(home, homeLineup)
-        const keptAway = directoryOnly(away, awayLineup)
-        const keeps =
-          keepsLineup &&
-          !(
-            isSameLineup(keptHome, home.team.lineup) &&
-            isSameLineup(keptAway, away.team.lineup)
-          )
-
-        club.edit((current) => {
-          const played = markPlayed({
-            on: toLocalDay(nowMs()),
-            playerIds: [...keptHome, ...keptAway].filter(
-              (playerId) => playerId !== null
-            ),
-            record: current,
-            teamIds: [home.team.id, away.team.id]
-          })
-
-          return keeps
-            ? keepLineup({
-                lineup: keptAway,
-                record: keepLineup({
-                  lineup: keptHome,
-                  record: played,
-                  teamId: home.team.id
-                }),
-                teamId: away.team.id
-              })
-            : played
-        })
-
-        setHomeId(null)
-        setAwayId(null)
-        setFirstTable(null)
-        setDayLineups(NO_CHANGE)
-        setDayPlayers(NO_DAY_PLAYERS)
-      }}
-    >
-      <h3>{translate('organiser.clubEncounter.title')}</h3>
-      <PickField
-        emptyLabel={(typed) => translate('organiser.pick.none', { typed })}
-        label={translate('organiser.clubEncounter.home')}
-        onChange={(id) => {
-          setHomeId(id)
-          setFirstTable(null)
-          setDayLineups((current) => ({ ...current, home: null }))
-        }}
-        picks={teamPicksOf(own)}
-        placeholder={translate('organiser.chooseTeam')}
-        quickPicks={OWN_TEAMS_AS_CHIPS}
-        selectedId={pickedHomeId}
-      />
-      <PickField
-        addLabel={(typed) =>
-          translate('organiser.pick.addTeam', { name: typed.trim() })
-        }
-        emptyLabel={(typed) => translate('organiser.pick.none', { typed })}
-        label={translate('organiser.clubEncounter.away')}
-        onAdd={(typed) => {
-          const added = addTypedOpponentTeam({
-            newClubId: newDirectoryClubId,
-            newTeamId,
-            record,
-            typed
-          })
-
-          club.change(added.record)
-
-          return added.teamId
-        }}
-        onChange={(id) => {
-          setAwayId(id)
-          setDayLineups((current) => ({ ...current, away: null }))
-        }}
-        picks={teamPicksOf(opponents)}
-        placeholder={translate('organiser.pick.teamPlaceholder')}
-        quickPicks={RECENT_OPPONENTS}
-        selectedId={awayId}
-      />
-      <ChoiceField
-        choices={Array.from(
-          { length: Math.max(0, setup.tableCount - format.groupCount + 1) },
-          (_, index) => ({
-            id: String(index + 1),
-            label: tablesLabel(
-              Array.from(
-                { length: format.groupCount },
-                (_, offset) => index + 1 + offset
-              )
+          onSave(
+            withDayPlayers(
+              addClubEncounter({
+                away: {
+                  ...away,
+                  team: { ...away.team, lineup: [...awayLineup] }
+                },
+                awayColour: away.team.colour,
+                encounterId: newEncounterId(),
+                home: {
+                  ...home,
+                  team: { ...home.team, lineup: [...homeLineup] }
+                },
+                newMatchId,
+                setup,
+                tables
+              }),
+              dayPlayers,
+              [...homeLineup, ...awayLineup]
             )
+          )
+
+          const keptHome = directoryOnly(home, homeLineup)
+          const keptAway = directoryOnly(away, awayLineup)
+          const keeps =
+            keepsLineup &&
+            !(
+              isSameLineup(keptHome, home.team.lineup) &&
+              isSameLineup(keptAway, away.team.lineup)
+            )
+
+          club.edit((current) => {
+            const played = markPlayed({
+              on: toLocalDay(nowMs()),
+              playerIds: [...keptHome, ...keptAway].filter(
+                (playerId) => playerId !== null
+              ),
+              record: current,
+              teamIds: [home.team.id, away.team.id]
+            })
+
+            return keeps
+              ? keepLineup({
+                  lineup: keptAway,
+                  record: keepLineup({
+                    lineup: keptHome,
+                    record: played,
+                    teamId: home.team.id
+                  }),
+                  teamId: away.team.id
+                })
+              : played
           })
+
+          setHomeId(null)
+          setAwayId(null)
+          setFirstTable(null)
+          setDayLineups(NO_CHANGE)
+          setDayPlayers(NO_DAY_PLAYERS)
+        }}
+      >
+        <h3>{translate('organiser.clubEncounter.title')}</h3>
+        <PickField
+          emptyLabel={(typed) => translate('organiser.pick.none', { typed })}
+          label={translate('organiser.clubEncounter.home')}
+          onChange={(id) => {
+            setHomeId(id)
+            setFirstTable(null)
+            setDayLineups((current) => ({ ...current, home: null }))
+          }}
+          picks={teamPicksOf(own)}
+          placeholder={translate('organiser.chooseTeam')}
+          quickPicks={OWN_TEAMS_AS_CHIPS}
+          selectedId={pickedHomeId}
+        />
+        <PickField
+          addLabel={(typed) =>
+            translate('organiser.pick.addTeam', { name: typed.trim() })
+          }
+          emptyLabel={(typed) => translate('organiser.pick.none', { typed })}
+          label={translate('organiser.clubEncounter.away')}
+          onAdd={(typed) => {
+            const added = addTypedOpponentTeam({
+              newClubId: newDirectoryClubId,
+              newTeamId,
+              record,
+              typed
+            })
+
+            club.change(added.record)
+
+            return added.teamId
+          }}
+          onChange={(id) => {
+            setAwayId(id)
+            setDayLineups((current) => ({ ...current, away: null }))
+          }}
+          picks={teamPicksOf(opponents)}
+          placeholder={translate('organiser.pick.teamPlaceholder')}
+          quickPicks={RECENT_OPPONENTS}
+          selectedId={awayId}
+        />
+        <ChoiceField
+          choices={Array.from(
+            { length: Math.max(0, setup.tableCount - format.groupCount + 1) },
+            (_, index) => ({
+              id: String(index + 1),
+              label: tablesLabel(
+                Array.from(
+                  { length: format.groupCount },
+                  (_, offset) => index + 1 + offset
+                )
+              )
+            })
+          )}
+          label={translate('organiser.clubEncounter.tables')}
+          onChange={setFirstTable}
+          placeholder={translate(
+            home === null
+              ? 'organiser.clubEncounter.tablesAfterTeam'
+              : 'organiser.clubEncounter.noTables'
+          )}
+          selectedId={tables[0] === undefined ? null : String(tables[0])}
+        />
+        {home === null || away === null ? null : (
+          <Disclosure className='club-encounter-lineup'>
+            <Button
+              className='club-encounter-lineup-trigger'
+              slot='trigger'
+              variant='quiet'
+            >
+              {translate('organiser.clubEncounter.lineup')}
+              <span className='club-encounter-lineup-summary'>
+                {lineupSummaryOf({
+                  dayPlayers,
+                  letters: format.homeLetters,
+                  lineup: homeLineup,
+                  side: home
+                })}
+              </span>
+              <Icon name='chevronDown' />
+            </Button>
+            <DisclosurePanel>
+              <div className='club-encounter-lineup-body'>
+                <ClubEncounterLineup
+                  away={away}
+                  dayPlayers={dayPlayers}
+                  format={format}
+                  home={home}
+                  lineups={{ away: awayLineup, home: homeLineup }}
+                  onAddPlayer={addPlayerTo}
+                  onChange={(side, lineup) =>
+                    setDayLineups((current) => ({ ...current, [side]: lineup }))
+                  }
+                  onDayPlayer={(player: Player) =>
+                    setDayPlayers((current) =>
+                      new Map(current).set(player.id, player)
+                    )
+                  }
+                  onLink={(clubId, number) =>
+                    club.edit((current) =>
+                      linkFederationClub({ clubId, number, record: current })
+                    )
+                  }
+                  record={record}
+                  tables={tables}
+                />
+                <Switch isSelected={keepsLineup} onChange={setKeepsLineup}>
+                  {translate('organiser.clubEncounter.keepLineup')}
+                </Switch>
+              </div>
+            </DisclosurePanel>
+          </Disclosure>
         )}
-        label={translate('organiser.clubEncounter.tables')}
-        onChange={setFirstTable}
-        placeholder={translate(
-          home === null
-            ? 'organiser.clubEncounter.tablesAfterTeam'
-            : 'organiser.clubEncounter.noTables'
-        )}
-        selectedId={tables[0] === undefined ? null : String(tables[0])}
-      />
-      {home === null || away === null ? null : (
-        <Disclosure className='club-encounter-lineup'>
-          <Button
-            className='club-encounter-lineup-trigger'
-            slot='trigger'
-            variant='quiet'
-          >
-            {translate('organiser.clubEncounter.lineup')}
-            <span className='club-encounter-lineup-summary'>
-              {lineupSummaryOf({
-                dayPlayers,
-                letters: format.homeLetters,
-                lineup: homeLineup,
-                side: home
-              })}
-            </span>
-            <Icon name='chevronDown' />
+        <div className='club-encounter-actions'>
+          <Button isDisabled={home === null || away === null} type='submit'>
+            <Icon name='plus' />
+            {translate('organiser.clubEncounter.add')}
           </Button>
-          <DisclosurePanel>
-            <div className='club-encounter-lineup-body'>
-              <ClubEncounterLineup
-                away={away}
-                dayPlayers={dayPlayers}
-                format={format}
-                home={home}
-                lineups={{ away: awayLineup, home: homeLineup }}
-                onAddPlayer={addPlayerTo}
-                onChange={(side, lineup) =>
-                  setDayLineups((current) => ({ ...current, [side]: lineup }))
-                }
-                onDayPlayer={(player: Player) =>
-                  setDayPlayers((current) =>
-                    new Map(current).set(player.id, player)
-                  )
-                }
-                onLink={(clubId, number) =>
-                  club.edit((current) =>
-                    linkFederationClub({ clubId, number, record: current })
-                  )
-                }
-                record={record}
-                tables={tables}
-              />
-              <Switch isSelected={keepsLineup} onChange={setKeepsLineup}>
-                {translate('organiser.clubEncounter.keepLineup')}
-              </Switch>
-            </div>
-          </DisclosurePanel>
-        </Disclosure>
-      )}
-      <div className='club-encounter-actions'>
-        <Button isDisabled={home === null || away === null} type='submit'>
-          <Icon name='plus' />
-          {translate('organiser.clubEncounter.add')}
-        </Button>
-        <ButtonLink href={clubPath} variant='quiet'>
-          <Icon name='open' />
-          {translate('organiser.clubEncounter.edit')}
-        </ButtonLink>
-      </div>
-    </Form>
+          <ButtonLink href={clubPath} variant='quiet'>
+            <Icon name='open' />
+            {translate('organiser.clubEncounter.edit')}
+          </ButtonLink>
+        </div>
+      </Form>
+    </Revealed>
   )
 }

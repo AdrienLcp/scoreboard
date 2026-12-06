@@ -5,6 +5,7 @@ import {
   type PathParam,
   useLocation,
   useNavigate,
+  useNavigation,
   useParams,
   useRouteError,
   useSearchParams
@@ -224,6 +225,17 @@ export const useUmpireCodeParam = (): UmpireCode | null => {
 }
 
 export const useCurrentPath = (): string => useLocation().pathname
+
+/** Whether the page `href` leads to is the one still loading, so the press that asked for it can say so. */
+export const useIsNavigatingTo = (href: string | undefined): boolean => {
+  const { location } = useNavigation()
+
+  return (
+    location !== undefined &&
+    (href === location.pathname ||
+      href === `${location.pathname}${location.search}`)
+  )
+}
 
 /** Moves to a page after an action, like an event just opened. */
 export const useNavigateTo = (): ((path: string) => void) => {

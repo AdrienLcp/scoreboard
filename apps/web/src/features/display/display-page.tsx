@@ -24,6 +24,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { useForgetGoneWall } from '../wall/use-forget-gone-wall'
 import { DisplayHeader, type PageIndicator } from './display-header'
+import { DisplayPageSkeleton } from './display-page-skeleton'
 import { firstStartOf, hasNotStarted } from './display-summary'
 import { LiveBoard } from './live-board'
 import { tableScopeOf } from './table-scope'
@@ -33,7 +34,6 @@ import { wallRowsFor } from './wall-rows'
 import { wallTournamentFor } from './wall-tournament'
 import { WallTournamentBoard } from './wall-tournament-board'
 import { wallViewOf } from './wall-view'
-
 import './display-page.sass'
 
 const DisplayBoard: React.FC<{
@@ -68,6 +68,7 @@ const DisplayBoard: React.FC<{
         error={error}
         status={status}
         title={translate('display.title')}
+        waiting={<DisplayPageSkeleton />}
       />
     )
   }

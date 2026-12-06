@@ -36,6 +36,7 @@ import { EncountersStep } from './encounters-step'
 import { type EventFormat, eventFormatOf } from './event-format'
 import { HallStep } from './hall-step'
 import { LiveStep } from './live-step'
+import { OrganiserPageSkeleton } from './organiser-page-skeleton'
 import { SettingsStep } from './settings-step'
 import { useOrganiserConsole } from './use-organiser-console'
 import { useSheetResults } from './use-sheet-results'
@@ -80,6 +81,7 @@ export const OrganiserConsole: React.FC<{
         error={organiser.error}
         status={organiser.status}
         title={translate('organiser.title')}
+        waiting={<OrganiserPageSkeleton />}
       />
     )
   }

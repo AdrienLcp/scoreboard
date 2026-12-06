@@ -12,11 +12,16 @@ import type { OrganisedEvent } from '@/infrastructure/storage/organised-events-s
 import { Button } from '@/presentation/components/button'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
+import {
+  RegionSkeleton,
+  Revealed
+} from '@/presentation/components/page-skeleton'
 
 import { clubRoundOf } from './club-day'
 import { ClubRoundSection } from './club-round'
 import { ClubSeason } from './club-season'
 import { FreeDaySection } from './free-day'
+import { HomeLayoutBones } from './home-page-skeleton'
 import { JoinEventForm } from './join-event-form'
 import { OrganisedEvents } from './organised-events'
 
@@ -45,58 +50,65 @@ export const ClubHome: React.FC<ClubHomeProps> = ({
       ? null
       : clubRoundOf(record, toLocalDay(nowMs()), federationPools)
 
+  if (state.status === 'loading') {
+    return (
+      <RegionSkeleton className='home-layout'>
+        <HomeLayoutBones />
+      </RegionSkeleton>
+    )
+  }
+
   return (
-    <div className='home-layout'>
-      <div className='home-lead'>
-        {state.status === 'loading' ? (
-          <p className='home-summary'>{translate('club.loading')}</p>
-        ) : null}
-        {state.status === 'missing' || state.status === 'offline' ? (
-          <div className='home-unreachable'>
-            <p className='home-alert' role='alert'>
-              <Icon name={state.status === 'offline' ? 'wifiOff' : 'alert'} />
-              {translate(
-                state.status === 'offline' ? 'club.offline' : 'club.missing'
-              )}
-            </p>
-            <div className='home-unreachable-actions'>
-              <Button onPress={() => onJoin(state.code)}>
-                <Icon name='sync' />
-                {translate('club.retry')}
-              </Button>
-              <ButtonLink href={paths.club} variant='quiet'>
-                <Icon name='club' />
-                {translate('club.title')}
-              </ButtonLink>
+    <Revealed>
+      <div className='home-layout'>
+        <div className='home-lead'>
+          {state.status === 'missing' || state.status === 'offline' ? (
+            <div className='home-unreachable'>
+              <p className='home-alert' role='alert'>
+                <Icon name={state.status === 'offline' ? 'wifiOff' : 'alert'} />
+                {translate(
+                  state.status === 'offline' ? 'club.offline' : 'club.missing'
+                )}
+              </p>
+              <div className='home-unreachable-actions'>
+                <Button onPress={() => onJoin(state.code)}>
+                  <Icon name='sync' />
+                  {translate('club.retry')}
+                </Button>
+                <ButtonLink href={paths.club} variant='quiet'>
+                  <Icon name='club' />
+                  {translate('club.title')}
+                </ButtonLink>
+              </div>
             </div>
-          </div>
-        ) : null}
-        {state.status === 'ready' && round !== null ? (
-          <ClubRoundSection
-            organisedEventIds={organisedEvents.map((event) => event.eventId)}
-            record={state.record}
-            round={round}
+          ) : null}
+          {state.status === 'ready' && round !== null ? (
+            <ClubRoundSection
+              organisedEventIds={organisedEvents.map((event) => event.eventId)}
+              record={state.record}
+              round={round}
+            />
+          ) : null}
+          {state.status === 'ready' && round === null ? (
+            <FreeDaySection record={state.record} />
+          ) : null}
+        </div>
+        <div className='home-side'>
+          <OrganisedEvents
+            canCreate={!(state.status === 'ready' && round === null)}
+            events={organisedEvents}
+            record={record}
           />
-        ) : null}
-        {state.status === 'ready' && round === null ? (
-          <FreeDaySection record={state.record} />
-        ) : null}
+          {state.status === 'ready' ? (
+            <ClubSeason
+              code={state.code}
+              federationPools={federationPools}
+              record={state.record}
+            />
+          ) : null}
+          <JoinEventForm />
+        </div>
       </div>
-      <div className='home-side'>
-        <OrganisedEvents
-          canCreate={!(state.status === 'ready' && round === null)}
-          events={organisedEvents}
-          record={record}
-        />
-        {state.status === 'ready' ? (
-          <ClubSeason
-            code={state.code}
-            federationPools={federationPools}
-            record={state.record}
-          />
-        ) : null}
-        <JoinEventForm />
-      </div>
-    </div>
+    </Revealed>
   )
 }

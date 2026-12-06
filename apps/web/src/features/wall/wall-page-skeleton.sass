@@ -1,0 +1,25 @@
+@layer components
+  .wall-skeleton-leave
+    height: 1rem
+    width: 16rem
+
+  .wall-skeleton-hint
+    align-self: stretch
+    height: calc(var(--cq) * 5)
+
+  .wall-skeleton-code
+    height: calc(var(--cq) * 14)
+
+  .wall-skeleton-qr
+    aspect-ratio: 1
+    width: 100%
+
+  @container (width < 30rem)
+    .wall-skeleton-hint
+      height: 2.5rem
+
+    .wall-skeleton-code
+      height: var(--text-code-entry)
+
+    .wall-skeleton-qr
+      width: min(100%, 15rem)

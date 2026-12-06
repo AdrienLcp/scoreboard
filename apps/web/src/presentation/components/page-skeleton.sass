@@ -1,0 +1,18 @@
+@use '@adrienlcp/styles/skeleton'
+
+@layer components
+  .page-skeleton
+    @include skeleton.after-a-beat
+
+    // A skeleton taking another's place picks the fade up where that one was.
+    animation-delay: calc(var(--transition-base) - var(--skeleton-shown-for, 0ms))
+
+  .bone
+    @include skeleton.bone
+
+    display: block
+    flex: none
+
+  // Under a skeleton the footer would stand where the skeleton ends, then jump to where the page does.
+  :root:has(.page-skeleton) .site-footer
+    display: none

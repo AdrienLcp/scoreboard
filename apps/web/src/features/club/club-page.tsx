@@ -29,6 +29,10 @@ import { Form } from '@/presentation/components/form'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
 import { Main } from '@/presentation/components/main'
+import {
+  RegionSkeleton,
+  Revealed
+} from '@/presentation/components/page-skeleton'
 import { Input, Label, TextField } from '@/presentation/components/text-field'
 import { DocumentTitle } from '@/presentation/head/document-title'
 
@@ -40,13 +44,13 @@ import {
   linkFederationClub,
   removeOpponentClub
 } from './club-edits'
+import { ClubBodyBones } from './club-page-skeleton'
 import { ClubPlans } from './club-plans'
 import { FederationLink, FederationTag } from './federation-link'
 import { LicenseeList } from './licensee-list'
 import { LogoPicker } from './logo-picker'
 import { TeamEditor } from './team-editor'
 import { useClub } from './use-club'
-
 import './club-page.sass'
 
 type ClubSectionProps = {
@@ -318,7 +322,9 @@ export const ClubPage: React.FC = () => {
         </>
       ) : null}
       {state.status === 'loading' ? (
-        <p className='club-note'>{translate('club.loading')}</p>
+        <RegionSkeleton className='club-body'>
+          <ClubBodyBones />
+        </RegionSkeleton>
       ) : null}
       {state.status === 'missing' || state.status === 'offline' ? (
         <div className='club-panel'>
@@ -340,111 +346,113 @@ export const ClubPage: React.FC = () => {
         </div>
       ) : null}
       {state.status === 'ready' ? (
-        <>
-          <div className='club-head'>
-            {logoPickerOf(
-              state.record.own,
-              <h1 className='club-title'>{state.record.own.name}</h1>
-            )}
-            {state.isUnsaved ? (
-              <p className='club-alert' role='alert'>
-                <Icon name='wifiOff' />
-                {translate('club.unsaved')}
-              </p>
-            ) : null}
-            {state.record.own.number === null ? null : (
-              <FederationTag
-                number={state.record.own.number}
-                onUnlink={() => linkClub(state.record.own.id, null)}
+        <Revealed>
+          <div className='club-body'>
+            <div className='club-head'>
+              {logoPickerOf(
+                state.record.own,
+                <h1 className='club-title'>{state.record.own.name}</h1>
+              )}
+              {state.isUnsaved ? (
+                <p className='club-alert' role='alert'>
+                  <Icon name='wifiOff' />
+                  {translate('club.unsaved')}
+                </p>
+              ) : null}
+              {state.record.own.number === null ? null : (
+                <FederationTag
+                  number={state.record.own.number}
+                  onUnlink={() => linkClub(state.record.own.id, null)}
+                />
+              )}
+              <ClubShare code={state.code} />
+            </div>
+            {state.record.own.number === null ? (
+              <FederationLink
+                club={state.record.own}
+                isOwn
+                onLink={(number) => linkClub(state.record.own.id, number)}
               />
-            )}
-            <ClubShare code={state.code} />
-          </div>
-          {state.record.own.number === null ? (
-            <FederationLink
-              club={state.record.own}
-              isOwn
-              onLink={(number) => linkClub(state.record.own.id, number)}
-            />
-          ) : null}
-          <section className='club-section'>
-            <ClubTeamsAndPlayers
-              club={state.record.own}
-              isOwn
-              onChange={club.change}
-              record={state.record}
-            />
-          </section>
-          <ChampionshipSection onChange={club.change} record={state.record} />
-          <section className='club-hall-section'>
-            <h2 className='club-heading'>{translate('club.hall.title')}</h2>
-            <ClubPlans onChange={club.change} record={state.record} />
-          </section>
-          <section className='club-section'>
-            <h2 className='club-heading'>
-              {translate('club.opponents.title')}
-            </h2>
-            <p className='club-note'>{translate('club.opponents.help')}</p>
-            {state.record.opponents.map((opponent) => (
-              <Disclosure className='opponent-club' key={opponent.id}>
-                <Button
-                  className='team-editor-trigger'
-                  slot='trigger'
-                  variant='quiet'
-                >
-                  <span className='team-editor-name'>{opponent.name}</span>
-                  <span className='team-editor-detail'>
-                    {translate('club.opponents.summary', {
-                      players: opponent.players.length,
-                      teams: opponent.teams.length
-                    })}
-                  </span>
-                  <Icon name='chevronDown' />
-                </Button>
-                <DisclosurePanel>
-                  <div className='opponent-club-body'>
-                    {logoPickerOf(
-                      opponent,
-                      <p className='club-label'>
-                        {translate('club.logo.title')}
-                      </p>
-                    )}
-                    {opponent.number === null ? (
-                      <FederationLink
+            ) : null}
+            <section className='club-section'>
+              <ClubTeamsAndPlayers
+                club={state.record.own}
+                isOwn
+                onChange={club.change}
+                record={state.record}
+              />
+            </section>
+            <ChampionshipSection onChange={club.change} record={state.record} />
+            <section className='club-hall-section'>
+              <h2 className='club-heading'>{translate('club.hall.title')}</h2>
+              <ClubPlans onChange={club.change} record={state.record} />
+            </section>
+            <section className='club-section'>
+              <h2 className='club-heading'>
+                {translate('club.opponents.title')}
+              </h2>
+              <p className='club-note'>{translate('club.opponents.help')}</p>
+              {state.record.opponents.map((opponent) => (
+                <Disclosure className='opponent-club' key={opponent.id}>
+                  <Button
+                    className='team-editor-trigger'
+                    slot='trigger'
+                    variant='quiet'
+                  >
+                    <span className='team-editor-name'>{opponent.name}</span>
+                    <span className='team-editor-detail'>
+                      {translate('club.opponents.summary', {
+                        players: opponent.players.length,
+                        teams: opponent.teams.length
+                      })}
+                    </span>
+                    <Icon name='chevronDown' />
+                  </Button>
+                  <DisclosurePanel>
+                    <div className='opponent-club-body'>
+                      {logoPickerOf(
+                        opponent,
+                        <p className='club-label'>
+                          {translate('club.logo.title')}
+                        </p>
+                      )}
+                      {opponent.number === null ? (
+                        <FederationLink
+                          club={opponent}
+                          isOwn={false}
+                          onLink={(number) => linkClub(opponent.id, number)}
+                        />
+                      ) : (
+                        <FederationTag
+                          number={opponent.number}
+                          onUnlink={() => linkClub(opponent.id, null)}
+                        />
+                      )}
+                      <ClubTeamsAndPlayers
                         club={opponent}
                         isOwn={false}
-                        onLink={(number) => linkClub(opponent.id, number)}
+                        onChange={club.change}
+                        record={state.record}
                       />
-                    ) : (
-                      <FederationTag
-                        number={opponent.number}
-                        onUnlink={() => linkClub(opponent.id, null)}
-                      />
-                    )}
-                    <ClubTeamsAndPlayers
-                      club={opponent}
-                      isOwn={false}
-                      onChange={club.change}
-                      record={state.record}
-                    />
-                    <Button
-                      onPress={() =>
-                        club.change(
-                          removeOpponentClub(state.record, opponent.id)
-                        )
-                      }
-                      variant='quiet'
-                    >
-                      <Icon name='close' />
-                      {translate('club.opponents.remove')}
-                    </Button>
-                  </div>
-                </DisclosurePanel>
-              </Disclosure>
-            ))}
-            <OpponentClubForm onChange={club.change} record={state.record} />
-          </section>
-        </>
+                      <Button
+                        onPress={() =>
+                          club.change(
+                            removeOpponentClub(state.record, opponent.id)
+                          )
+                        }
+                        variant='quiet'
+                      >
+                        <Icon name='close' />
+                        {translate('club.opponents.remove')}
+                      </Button>
+                    </div>
+                  </DisclosurePanel>
+                </Disclosure>
+              ))}
+              <OpponentClubForm onChange={club.change} record={state.record} />
+            </section>
+          </div>
+        </Revealed>
       ) : null}
     </Main>
   )

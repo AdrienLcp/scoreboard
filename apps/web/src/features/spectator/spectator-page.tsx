@@ -40,9 +40,9 @@ import { MatchCard } from './match-card'
 import { whereaboutsOf } from './player-whereabouts'
 import { roomLayoutOf } from './room-layout'
 import { RoomPlan } from './room-plan'
+import { SpectatorPageSkeleton } from './spectator-page-skeleton'
 import { TournamentPanel } from './tournament-panel'
 import { useFollowedPlayers } from './use-followed-players'
-
 import './spectator-page.sass'
 
 type ProgrammeTab = 'live' | 'finished' | 'upcoming'
@@ -72,6 +72,7 @@ const SpectatorProgramme: React.FC<{ eventId: EventId }> = ({ eventId }) => {
         error={error}
         status={status}
         title={translate('spectator.title')}
+        waiting={<SpectatorPageSkeleton />}
       />
     )
   }

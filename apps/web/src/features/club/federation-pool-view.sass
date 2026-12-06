@@ -1,3 +1,4 @@
+@use '@adrienlcp/styles/skeleton'
 @use '../../presentation/styles/typography'
 
 /// A pool read from the FFTT inside its card: the hand-kept pool's table and
@@ -45,12 +46,16 @@
     display: grid
     gap: var(--space-s)
 
+  /// The FFTT's rows on their way: blocks of a row's height, fading in after a beat and sweeping a sheen.
   .federation-season-skeleton
+    @include skeleton.after-a-beat
+
     display: grid
     gap: var(--space-4xs)
 
     > i
-      background: var(--surface-raised)
+      @include skeleton.bone(0)
+
       display: block
       height: 2.75rem
 

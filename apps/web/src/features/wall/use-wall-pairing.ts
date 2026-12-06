@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { startTransition, useEffect, useEffectEvent, useState } from 'react'
 
 import type { WallPairingCode } from '@scoreboard/protocol/identifiers'
 import type { PairedWall } from '@scoreboard/protocol/routes'
@@ -69,13 +69,16 @@ export const useWallPairing = (
       }
 
       if (opened.status === 'failure') {
-        setView({ status: 'offline' })
+        startTransition(() => setView({ status: 'offline' }))
         after(RETRY_MS, open)
 
         return
       }
 
-      setView({ code: opened.data.code, status: 'waiting' })
+      // A transition, so the code cross-fades in over the skeleton that stood for it.
+      startTransition(() =>
+        setView({ code: opened.data.code, status: 'waiting' })
+      )
       after(POLL_MS, () => poll(opened.data.code))
     }
 
