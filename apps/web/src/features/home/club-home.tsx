@@ -21,7 +21,7 @@ import { clubRoundOf } from './club-day'
 import { ClubRoundSection } from './club-round'
 import { ClubSeason } from './club-season'
 import { FreeDaySection } from './free-day'
-import { HomeLayoutBones } from './home-page-skeleton'
+import { ClubHomeWait } from './home-page-skeleton'
 import { JoinEventForm } from './join-event-form'
 import { OrganisedEvents } from './organised-events'
 
@@ -52,8 +52,8 @@ export const ClubHome: React.FC<ClubHomeProps> = ({
 
   if (state.status === 'loading') {
     return (
-      <RegionSkeleton className='home-layout'>
-        <HomeLayoutBones />
+      <RegionSkeleton className='home-layout' saysWords>
+        <ClubHomeWait />
       </RegionSkeleton>
     )
   }

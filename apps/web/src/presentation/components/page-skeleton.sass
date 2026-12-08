@@ -1,4 +1,5 @@
 @use '@adrienlcp/styles/skeleton'
+@use '../styles/typography'
 
 @layer components
   .page-skeleton
@@ -7,12 +8,51 @@
     // A skeleton taking another's place picks the fade up where that one was.
     animation-delay: calc(var(--transition-base) - var(--skeleton-shown-for, 0ms))
 
-  .bone
+  // Above a page class the bone borrows its box from: its tint, not the page's ground, border or shadow.
+  .page-skeleton .bone
     @include skeleton.bone
 
+    border-color: transparent
+    box-shadow: none
     display: block
     flex: none
 
-  // Under a skeleton the footer would stand where the skeleton ends, then jump to where the page does.
-  :root:has(.page-skeleton) .site-footer
-    display: none
+  // Above the page's own `… span` rules: the lines are the text of the element holding them, in its type.
+  .page-skeleton .bone-lines
+    @include skeleton.bone
+
+    display: inline
+    font: inherit
+    letter-spacing: inherit
+    margin: 0
+    padding: 0
+    text-transform: inherit
+
+    // Sliced, never cloned: Chromium drops `text-wrap: pretty` from a paragraph holding a cloned box, and the bones would wrap other than the words.
+    // The ink stays, for the tint drawn from it: only the glyphs go.
+    color: var(--ink)
+
+    &, *
+      -webkit-text-fill-color: transparent
+
+  .button.press-bone
+    @include skeleton.bone
+
+    -webkit-text-fill-color: transparent
+    box-shadow: none
+    color: var(--ink)
+
+  // A link's underline is drawn by the link, above the lines standing for its words.
+  .page-skeleton *
+    text-decoration-color: transparent
+
+  .loading-words
+    @include typography.hint
+
+  // Words are no picture of the screen to come: they go at once rather than stand under it as it fades in.
+  ::view-transition-old(.words-leave)
+    animation: fade-leave calc(var(--transition-base) * 0.5) linear both
+
+  // A skeleton drawing the page stands as tall as it, so the footer stands where it will. One saying the wait in words does not: there the footer keeps its room, so a page centred above it stands where it will, but stays unseen rather than jump from where the words end to where the page does.
+  :root:has(.page-skeleton .loading-words) .site-footer
+    visibility: hidden

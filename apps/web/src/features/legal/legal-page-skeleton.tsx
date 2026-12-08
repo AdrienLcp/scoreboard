@@ -1,35 +1,23 @@
 import type React from 'react'
 
 import { BrandMark } from '@/presentation/components/brand-mark'
-import { Bone, PageSkeleton } from '@/presentation/components/page-skeleton'
+import {
+  LoadingWords,
+  PageSkeleton
+} from '@/presentation/components/page-skeleton'
 
 import './legal-page.sass'
-import './legal-page-skeleton.sass'
 
-const SECTIONS = ['editor', 'host', 'kept'] as const
-
-/** The legal page while it loads: its title and introduction, then sections cut by hairlines. */
+/** The legal page while it loads: its bar, then the wait in words where the text will stand. Its words ride in its own chunk, kept out of every page's first load by the script budget, so no line of it is known yet. */
 export const LegalPageSkeleton: React.FC = () => (
-  <PageSkeleton className='legal-page'>
+  <PageSkeleton className='legal-page' saysWords>
     <header className='legal-bar'>
       <span className='legal-home'>
         <BrandMark />
       </span>
     </header>
     <div className='legal-document'>
-      <Bone className='legal-skeleton-title' />
-      <div className='legal-intro'>
-        <Bone className='legal-skeleton-line' />
-        <Bone className='legal-skeleton-line legal-skeleton-short' />
-      </div>
-      {SECTIONS.map((section) => (
-        <div className='legal-section' key={section}>
-          <Bone className='legal-skeleton-heading' />
-          <Bone className='legal-skeleton-line' />
-          <Bone className='legal-skeleton-line' />
-          <Bone className='legal-skeleton-line legal-skeleton-short' />
-        </div>
-      ))}
+      <LoadingWords />
     </div>
   </PageSkeleton>
 )

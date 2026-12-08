@@ -113,3 +113,17 @@
   .display-page[data-wall]
     gap: 0
     padding: 0
+
+  /// The footer would push the wall into a scroll a TV cannot use; a
+  /// phone, which scrolls anyway, keeps it. Home's shrunk demo of the wall is
+  /// a picture on a page that scrolls, and keeps both. Here rather than with
+  /// the board, so the demo's skeleton, which draws no board, keeps them too.
+  body:has(.display-page[data-wall]:not(.demo-showcase-stage *)) .site-footer
+    display: none
+
+  html:has(.display-page[data-wall]:not(.demo-showcase-stage *))
+    scrollbar-gutter: auto
+
+  @include stacked.stacked
+    body:has(.display-page[data-wall]:not(.demo-showcase-stage *)) .site-footer
+      display: flex

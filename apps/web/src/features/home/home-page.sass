@@ -43,8 +43,9 @@
     flex: none
     gap: var(--space-4xs)
 
-  /// With the club's name in the bar, a phone keeps the links' icons only.
-  .home-bar[data-club] .home-bar-label
+  /// With the club's name in the bar, or both links while the club is on its
+  /// way, a phone keeps the links' icons only: both labels overflow it.
+  .home-bar:is([data-club], :has(.button + .button)) .home-bar-label
     @include layout.container-narrow(43.75rem)
       @include accessibility.visually-hidden
 

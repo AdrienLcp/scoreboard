@@ -42,7 +42,7 @@ import { Form } from '@/presentation/components/form'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
 import {
-  Bone,
+  LoadingWords,
   RegionSkeleton,
   Revealed
 } from '@/presentation/components/page-skeleton'
@@ -156,10 +156,9 @@ export const ClubEncounterForm: React.FC<ClubEncounterFormProps> = ({
 
   if (state.status === 'loading') {
     return (
-      <RegionSkeleton className='organiser-panel club-encounter-form'>
-        <Bone className='club-encounter-skeleton-field' />
-        <Bone className='club-encounter-skeleton-field' />
-        <Bone className='club-encounter-skeleton-field' />
+      <RegionSkeleton className='organiser-panel club-encounter-form' saysWords>
+        <h3>{translate('organiser.clubEncounter.title')}</h3>
+        <LoadingWords />
       </RegionSkeleton>
     )
   }

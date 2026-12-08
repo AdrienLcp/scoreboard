@@ -13,14 +13,17 @@ import { BrandMark } from '@/presentation/components/brand-mark'
 import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
 import { Main } from '@/presentation/components/main'
-import { RegionSkeleton } from '@/presentation/components/page-skeleton'
+import {
+  RegionSkeleton,
+  Revealed
+} from '@/presentation/components/page-skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { FirstRun } from './first-run'
 import { HallScreenSection } from './hall-screen-section'
 import { homeDocumentTitle } from './home-document-title'
-import { HomeLayoutBones } from './home-page-skeleton'
+import { ClubHomeWait, OrganisedEventsBones } from './home-page-skeleton'
 import { JoinEventForm } from './join-event-form'
 
 import './home-page.sass'
@@ -126,12 +129,20 @@ export const HomePage: React.FC = () => {
           </div>
           <div className='home-side'>
             {organisedEvents.length > 0 ? (
-              <Suspense fallback={null}>
-                <OrganisedEvents
-                  canCreate
-                  events={organisedEvents}
-                  record={null}
-                />
+              <Suspense
+                fallback={
+                  <RegionSkeleton className='home-block'>
+                    <OrganisedEventsBones events={organisedEvents} />
+                  </RegionSkeleton>
+                }
+              >
+                <Revealed>
+                  <OrganisedEvents
+                    canCreate
+                    events={organisedEvents}
+                    record={null}
+                  />
+                </Revealed>
               </Suspense>
             ) : null}
             <JoinEventForm />
@@ -141,8 +152,8 @@ export const HomePage: React.FC = () => {
       ) : (
         <Suspense
           fallback={
-            <RegionSkeleton className='home-layout'>
-              <HomeLayoutBones />
+            <RegionSkeleton className='home-layout' saysWords>
+              <ClubHomeWait />
             </RegionSkeleton>
           }
         >

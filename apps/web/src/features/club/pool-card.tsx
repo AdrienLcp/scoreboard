@@ -40,8 +40,6 @@ type PoolCardProps = {
   record: ClubRecord
 }
 
-const SKELETON_ROWS = [1, 2, 3, 4, 5, 6] as const
-
 /** Why the FFTT's pool is not shown yet, or not at all: the hand-kept one stands in for it. */
 type FederationNoticeKind = Exclude<FederationError, 'off'> | 'loading'
 
@@ -302,8 +300,8 @@ export const PoolCard: React.FC<PoolCardProps> = ({
             </>
           ) : notice === 'loading' ? (
             <div aria-hidden='true' className='federation-season-skeleton'>
-              {SKELETON_ROWS.map((row) => (
-                <i key={row} />
+              {pool.teams.map((teamId) => (
+                <i key={teamId} />
               ))}
             </div>
           ) : (

@@ -10,9 +10,8 @@ import { Button } from '@/presentation/components/button'
 import { Icon } from '@/presentation/components/icon'
 import { Link } from '@/presentation/components/link'
 
+import { SHOWN_ORGANISED_EVENTS } from './home-page-skeleton'
 import { NewEventForm } from './new-event-form'
-
-const SHOWN_ORGANISED_EVENTS = 5
 
 type OrganisedEventsProps = {
   /** `false` while the page's headline already holds the new event's form. */

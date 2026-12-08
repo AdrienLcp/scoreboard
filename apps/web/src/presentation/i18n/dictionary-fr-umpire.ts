@@ -64,12 +64,9 @@ export const FR_UMPIRE_DICTIONARY = defineDictionary({
       why: 'Motif'
     },
     entry: {
-      code: 'Code de la table',
-      hint: 'Il est affiché sur la table, sous le QR code\u00a0: six lettres ou chiffres.',
       invalid: 'Ce code fait six caractères, sans 0, 1, I ni O.',
       missing: 'Saisissez le code inscrit sur la table.',
       placeholder: 'A7K2PQ',
-      submit: 'Ouvrir le match',
       title: 'Arbitrer une table'
     },
     finished: 'Match terminé — {name} gagne {games}',

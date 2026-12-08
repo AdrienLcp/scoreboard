@@ -76,9 +76,9 @@ export const UmpireEntryPage: React.FC = () => {
           value={typed}
         >
           <Label className='umpire-code-label'>
-            {translate('umpire.entry.code')}
+            {translate('umpireEntry.code')}
           </Label>
-          <Description>{translate('umpire.entry.hint')}</Description>
+          <Description>{translate('umpireEntry.hint')}</Description>
           <Input
             autoCapitalize='characters'
             autoComplete='off'
@@ -94,7 +94,7 @@ export const UmpireEntryPage: React.FC = () => {
           </FieldError>
         </TextField>
         <Button isPending={isOpening} type='submit' variant='primary'>
-          {translate('umpire.entry.submit')}
+          {translate('umpireEntry.submit')}
         </Button>
         {eventId === null ? (
           <p className='umpire-entry-note' role='alert'>

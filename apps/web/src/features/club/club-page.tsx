@@ -30,6 +30,7 @@ import { Icon } from '@/presentation/components/icon'
 import { ButtonLink } from '@/presentation/components/link'
 import { Main } from '@/presentation/components/main'
 import {
+  LoadingWords,
   RegionSkeleton,
   Revealed
 } from '@/presentation/components/page-skeleton'
@@ -44,7 +45,6 @@ import {
   linkFederationClub,
   removeOpponentClub
 } from './club-edits'
-import { ClubBodyBones } from './club-page-skeleton'
 import { ClubPlans } from './club-plans'
 import { FederationLink, FederationTag } from './federation-link'
 import { LicenseeList } from './licensee-list'
@@ -322,8 +322,8 @@ export const ClubPage: React.FC = () => {
         </>
       ) : null}
       {state.status === 'loading' ? (
-        <RegionSkeleton className='club-body'>
-          <ClubBodyBones />
+        <RegionSkeleton className='club-body' saysWords>
+          <LoadingWords />
         </RegionSkeleton>
       ) : null}
       {state.status === 'missing' || state.status === 'offline' ? (

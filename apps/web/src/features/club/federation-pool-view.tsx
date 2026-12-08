@@ -23,6 +23,7 @@ import {
   DisclosurePanel
 } from '@/presentation/components/disclosure'
 import { Icon } from '@/presentation/components/icon'
+import { LoadingWords } from '@/presentation/components/page-skeleton'
 
 import { useFederationEncounter } from './federation-queries'
 import {
@@ -286,9 +287,6 @@ const pointsOf = (
 ): number | null =>
   players.find((player) => player.name === name)?.points ?? null
 
-/** A sheet's games while the FFTT answers, a row each. */
-const SHEET_SKELETON_ROWS = [1, 2, 3, 4] as const
-
 /** The encounter's sheet as the FFTT holds it: each game, its players and sets, the winner in ink. */
 const FederationSheet: React.FC<{
   reference: FederationEncounterReference
@@ -299,11 +297,7 @@ const FederationSheet: React.FC<{
   if (state === null || state.status === 'loading') {
     return (
       <div className='federation-sheet'>
-        <div aria-hidden='true' className='federation-season-skeleton'>
-          {SHEET_SKELETON_ROWS.map((row) => (
-            <i key={row} />
-          ))}
-        </div>
+        <LoadingWords />
         <WaitingStatus
           label={translate('club.federation.season.sheetLoading')}
         />

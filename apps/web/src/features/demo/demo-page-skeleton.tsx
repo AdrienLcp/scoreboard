@@ -1,19 +1,23 @@
 import type React from 'react'
 
-import { DisplayBones } from '@/features/display/display-page-skeleton'
 import { BrandMark } from '@/presentation/components/brand-mark'
-import { Bone, PageSkeleton } from '@/presentation/components/page-skeleton'
+import {
+  IconSlot,
+  LoadingWords,
+  PageSkeleton,
+  Press
+} from '@/presentation/components/page-skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import '@/features/display/display-page.sass'
 import './demo-page.sass'
-import './demo-page-skeleton.sass'
 
-/** The demo while it loads: its bar, which already says what it is, over the wall's blocks. */
+/** The demo while it loads: its bar, which already says what it is, and its two presses; the wall, drawn from the day the demo's code brings, is the wait in words. */
 export const DemoPageSkeleton: React.FC = () => {
   const translate = useTranslate()
 
   return (
-    <PageSkeleton className='demo-page'>
+    <PageSkeleton className='demo-page' saysWords>
       <header className='demo-bar'>
         <span className='demo-home'>
           <BrandMark />
@@ -23,12 +27,18 @@ export const DemoPageSkeleton: React.FC = () => {
           {translate('demo.what')}
         </p>
         <div className='demo-actions'>
-          <Bone className='demo-skeleton-action' />
-          <Bone className='demo-skeleton-action' />
+          <Press variant='quiet'>
+            <IconSlot />
+            {translate('home.guide')}
+          </Press>
+          <Press variant='primary'>
+            {translate('demo.create')}
+            <IconSlot />
+          </Press>
         </div>
       </header>
-      <div className='display-page demo-wall'>
-        <DisplayBones />
+      <div className='display-page demo-wall' data-wall>
+        <LoadingWords />
       </div>
     </PageSkeleton>
   )

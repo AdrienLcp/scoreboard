@@ -1,28 +1,19 @@
 import type React from 'react'
 
 import { BrandMark } from '@/presentation/components/brand-mark'
-import { Bone, PageSkeleton } from '@/presentation/components/page-skeleton'
+import {
+  LoadingWords,
+  PageSkeleton
+} from '@/presentation/components/page-skeleton'
 
 import './spectator-page.sass'
-import './spectator-page-skeleton.sass'
 
-/** The day's programme before it arrives: the event's heading, the player search, the tabs and the first match cards. */
+/** The day's programme before it arrives: the mark heading it, then the wait in words, since the event decides its title, its tabs and whether a match is on yet. */
 export const SpectatorPageSkeleton: React.FC = () => (
-  <PageSkeleton className='spectator-page'>
+  <PageSkeleton className='spectator-page' saysWords>
     <header className='spectator-top'>
       <BrandMark />
-      <Bone className='spectator-skeleton-status' />
     </header>
-    <div className='spectator-event'>
-      <Bone className='spectator-skeleton-title' />
-      <Bone className='spectator-skeleton-date' />
-    </div>
-    <Bone className='spectator-skeleton-follow' />
-    <div className='spectator-tab-bar'>
-      <Bone className='spectator-skeleton-tabs' />
-    </div>
-    <Bone className='spectator-skeleton-card' />
-    <Bone className='spectator-skeleton-card' />
-    <Bone className='spectator-skeleton-card' />
+    <LoadingWords />
   </PageSkeleton>
 )

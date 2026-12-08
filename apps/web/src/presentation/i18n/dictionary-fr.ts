@@ -382,6 +382,12 @@ export const FR_DICTIONARY = defineDictionary({
       date: { at: { timeStyle: 'short' } }
     })
   },
+  /** The table code's form, which its skeleton draws before the umpire's strings arrive. */
+  umpireEntry: {
+    code: 'Code de la table',
+    hint: 'Il est affiché sur la table, sous le QR code\u00a0: six lettres ou chiffres.',
+    submit: 'Ouvrir le match'
+  },
   wall: {
     codeHint:
       'Tapez ce code dans l’organisation de la rencontre, bouton Grand écran',

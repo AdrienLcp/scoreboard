@@ -10,9 +10,12 @@ import {
 
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import type { ButtonVariant } from './button'
 import { withClass } from './class-names'
 import { Main } from './main'
 
+import './button.sass'
+import './icon.sass'
 import './page-skeleton.sass'
 
 /** Waits on screen now — skeletons — and since when one has been: a skeleton taking another's place (the page's code arrived, its data has not) carries on the fade the wait began instead of starting it again. */
@@ -67,12 +70,15 @@ type PageSkeletonProps = {
   className: string
   /** Its regions, drawn as `Bone`s. */
   children: React.ReactNode
+  /** It says the wait in `LoadingWords`, which leave at once as the screen lands instead of standing under it. */
+  saysWords?: boolean
 }
 
 /** The screen to come while its code or its data is on the way: hidden from assistive technology, which hears the wait instead. */
 export const PageSkeleton: React.FC<PageSkeletonProps> = ({
   children,
-  className
+  className,
+  saysWords = false
 }) => {
   const translate = useTranslate()
   const carriedFade = useCarriedFade()
@@ -82,6 +88,7 @@ export const PageSkeleton: React.FC<PageSkeletonProps> = ({
       <Main
         aria-hidden
         className={withClass('page-skeleton', className)}
+        exit={saysWords ? 'words-leave' : 'fade-leave'}
         style={carriedFade}
       >
         {children}
@@ -98,14 +105,18 @@ export const PageSkeleton: React.FC<PageSkeletonProps> = ({
  */
 export const RegionSkeleton: React.FC<PageSkeletonProps> = ({
   children,
-  className
+  className,
+  saysWords = false
 }) => {
   const translate = useTranslate()
   const carriedFade = useCarriedFade()
 
   return (
     <>
-      <ViewTransition default='none' exit='fade-leave'>
+      <ViewTransition
+        default='none'
+        exit={saysWords ? 'words-leave' : 'fade-leave'}
+      >
         <div
           aria-hidden
           className={withClass('page-skeleton', className)}
@@ -127,6 +138,42 @@ export const Revealed: React.FC<{ children: React.ReactNode }> = ({
     {children}
   </ViewTransition>
 )
+
+/**
+ * Text the screen to come already knows, drawn as one bone per line it will
+ * wrap to: the words stand invisible in the page's own element, so every
+ * line lands where the page's will.
+ */
+export const Lines: React.FC<{ children: React.ReactNode }> = ({
+  children
+}) => <span className='bone-lines'>{children}</span>
+
+/** A press the screen to come will hold, at the size its label and icons give it: `icon` draws a slot an icon will fill. */
+export const Press: React.FC<{
+  children: React.ReactNode
+  className?: string
+  variant?: ButtonVariant
+}> = ({ children, className, variant = 'secondary' }) => (
+  <span className={withClass(`button ${variant} press-bone`, className)}>
+    {children}
+  </span>
+)
+
+/** The room an icon will take in a `Press` or a line. */
+export const IconSlot: React.FC = () => <span className='icon' />
+
+/** The wait said in words where the content will stand, for a screen whose shape is not known yet: screen readers hear it from the skeleton's `WaitingStatus`. Its skeleton `saysWords`. */
+export const LoadingWords: React.FC<{ className?: string }> = ({
+  className
+}) => {
+  const translate = useTranslate()
+
+  return (
+    <p aria-hidden className={withClass('loading-words', className)}>
+      {translate('app.loading')}
+    </p>
+  )
+}
 
 /** One block of the screen to come; its class gives it the size of what it stands for. */
 export const Bone: React.FC<{ className?: string }> = ({ className }) => (
