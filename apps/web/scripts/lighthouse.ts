@@ -9,11 +9,26 @@ import lighthouse, {
 } from 'lighthouse'
 import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 
+import { exitOnHelp } from '../../../scripts/operations/shell.ts'
 import { type ColorScheme, launchMutedBrowser } from './checks/muted-browser.ts'
 import {
   type RunningPreview,
   startPreviewServer
 } from './checks/preview-server.ts'
+
+exitOnHelp(`pnpm lighthouse — audits every page on a phone and a desktop, light and
+dark, three runs each, and fails unless the median scores 100 in accessibility,
+best practices and SEO and stays inside its CLS and JS budgets. Run it after
+pnpm build, before shipping a change a visitor sees.
+
+Usage: pnpm lighthouse [-h, --help]
+
+  LIGHTHOUSE_BASE_URL        audit that deployment instead of the built dist
+  LIGHTHOUSE_DEBUGGING_PORT  pin the browser's debugging port
+
+Needs pnpm build first (it serves dist with vite preview) and Chromium for
+Playwright. Writes its reports to apps/web/lighthouse-reports/.
+Exits 0 when every page passes, 1 otherwise.`)
 
 /**
  * Every audited page, on a phone and on a desktop, in daylight and at night,

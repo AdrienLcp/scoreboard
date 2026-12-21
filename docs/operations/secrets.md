@@ -131,6 +131,10 @@ its value. Expected: `Success! Uploaded secret <NAME>`. Close the terminal
 afterwards: it holds the token. `SMARTPING_FAKE` never goes on the Worker: it
 is for `.dev.vars` only.
 
+A secret the Worker will read later and that is kept in Bitwarden goes on
+with `pnpm worker:secret <NAME> "<entry>"` ([hosting.md](hosting.md),
+_Worker secrets_); the Smartping three stay by hand, since no entry holds them.
+
 ## Renew a token
 
 1. Create the new token on the provider, with the permissions in the table

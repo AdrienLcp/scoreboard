@@ -23,6 +23,7 @@
   "private": true,
   "scripts": {
     "build": "pnpm --filter \"./packages/**\" build && pnpm --filter @scoreboard/web build && pnpm --filter @scoreboard/worker build",
+    "ci:watch": "node scripts/operations/ci-watch.ts",
     "deps:upgrade": "corepack use pnpm@latest && pnpm -r up -L && biome migrate --write",
     "dev": "concurrently --names worker,web --kill-others-on-fail \"pnpm --filter @scoreboard/worker dev\" \"pnpm --filter @scoreboard/web dev\"",
     "lighthouse": "pnpm --filter @scoreboard/web lighthouse",
@@ -35,7 +36,8 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "typecheck": "pnpm -r --parallel exec tsc --noEmit",
-    "validate": "pnpm lint:ci && pnpm spell && pnpm build && pnpm test"
+    "validate": "pnpm lint:ci && pnpm spell && pnpm build && pnpm test",
+    "worker:secret": "node scripts/operations/worker-secret.ts"
   },
   "type": "module",
   "version": "0.1.0"

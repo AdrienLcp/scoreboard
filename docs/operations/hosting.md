@@ -39,6 +39,21 @@ After any change to `wrangler.jsonc`, regenerate the binding types and commit
 pnpm --filter @scoreboard/worker cf-typegen
 ```
 
+## Worker secrets
+
+A value the Worker reads at run time and kept in Bitwarden is a Worker
+secret, set from its entry:
+
+```powershell
+pnpm worker:secret <NAME> "<entry>"
+```
+
+Expected: Wrangler's `Success! Uploaded secret <NAME>`, then
+`worker:secret: <NAME> set from "<entry>"`. The value goes from Bitwarden to
+Wrangler without being printed; `--dry-run` checks both entries and sets
+nothing. The three Smartping secrets are in no vault and are set by hand
+([secrets.md](secrets.md), _Worker secrets_).
+
 ## Deploy by hand
 
 The last resort, when CI cannot deploy: from a clean clone of `main` only (it

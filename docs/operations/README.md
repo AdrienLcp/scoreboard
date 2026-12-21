@@ -14,13 +14,17 @@ errors met most often.
 
 ## Scripts
 
-Every operation is one command. Exit codes: `0` done, `1` a step failed or
-the state was refused (the message says which); `smartping:init` also exits `2` on a bad option.
+Every operation is one command; `--help` on any of them but `deps:upgrade`
+(a chain of pnpm commands, which runs anyway) says what it does,
+what it needs and how it exits. Exit codes: `0` done, `1` a step failed or
+the state was refused (the message says which), `2` a bad option; `ci:watch --no-wait` exits `3` on a run still going.
 
 | Command                                                       | What it is for, and when                                                                                                                         | Writes                                       |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
 | `pnpm ship`                                                   | Push `main` and follow the CI run that deploys it; to deploy                                                                                     | pushes `main`                                |
+| `pnpm ci:watch [<sha>]`                                       | The CI run of a commit, job by job, and the failing log when it is red; after a push, or to read a failure                                       | nothing                                      |
 | `pnpm secrets:sync`                                           | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                                             | GitHub repository secrets                    |
+| `pnpm worker:secret <NAME> "<entry>"`                         | A secret the Worker reads, from its Bitwarden entry; after adding or renewing one (not the Smartping three: [secrets.md](secrets.md))            | the Worker's secret                          |
 | `pnpm deps:upgrade`                                           | Every dependency, pnpm and Biome's config to their latest; when updating them                                                                    | `package.json`, the lockfile                 |
 | `pnpm lighthouse`                                             | Every page at 100 in accessibility, best practices and SEO, inside its JS budget, after `pnpm build`; before shipping a visible change           | `apps/web/lighthouse-reports/`               |
 | `pnpm --filter @scoreboard/worker smartping:init [--dry-run]` | Draw the worker's Smartping serial and register it with the FFTT; once, when the FFTT's key arrives ([secrets.md](secrets.md), _Worker secrets_) | a serial at the FFTT (none with `--dry-run`) |
