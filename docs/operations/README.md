@@ -12,6 +12,19 @@ errors met most often.
 | Set or renew the secrets | `pnpm secrets:sync` | [secrets.md](secrets.md)                             |
 | A step broke             | —                   | [troubleshooting.md](troubleshooting.md)             |
 
+## Scripts
+
+Every operation is one command. Exit codes: `0` done, `1` a step failed or
+the state was refused (the message says which); `smartping:init` also exits `2` on a bad option.
+
+| Command                                                       | What it is for, and when                                                                                                                         | Writes                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `pnpm ship`                                                   | Push `main` and follow the CI run that deploys it; to deploy                                                                                     | pushes `main`                                |
+| `pnpm secrets:sync`                                           | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                                             | GitHub repository secrets                    |
+| `pnpm deps:upgrade`                                           | Every dependency, pnpm and Biome's config to their latest; when updating them                                                                    | `package.json`, the lockfile                 |
+| `pnpm lighthouse`                                             | Every page at 100 in accessibility, best practices and SEO, inside its JS budget, after `pnpm build`; before shipping a visible change           | `apps/web/lighthouse-reports/`               |
+| `pnpm --filter @scoreboard/worker smartping:init [--dry-run]` | Draw the worker's Smartping serial and register it with the FFTT; once, when the FFTT's key arrives ([secrets.md](secrets.md), _Worker secrets_) | a serial at the FFTT (none with `--dry-run`) |
+
 ## Where things live
 
 | What                  | Where                                                                                                 |

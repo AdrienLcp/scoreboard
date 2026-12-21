@@ -113,7 +113,8 @@ deployed Worker, which Cloudflare never shows again. To get them back:
   ```
 
   Expected: `Serial registered: <serial>`, then the line to add to
-  `.dev.vars` and the three commands that set the secrets.
+  `.dev.vars` and the three commands that set the secrets. `--dry-run`
+  checks the two values are there and stops before calling the FFTT.
 
 To set them on the Worker, unlock first (_Unlocking_), then in that terminal:
 
