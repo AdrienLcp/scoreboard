@@ -99,11 +99,7 @@ export const readWallPairing = async (
 }
 
 export type ClaimWallError =
-  | 'expired'
-  | 'network'
-  | 'refused'
-  | 'unknown_display'
-  | 'wrong_code'
+  'expired' | 'network' | 'refused' | 'unknown_display' | 'wrong_code'
 
 export const claimWallPairing = async (
   pairingCode: WallPairingCode,

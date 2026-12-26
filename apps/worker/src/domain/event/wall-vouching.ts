@@ -10,9 +10,7 @@ export type WallVouch = {
 }
 
 export type WallVouchRefusal =
-  | 'event_not_found'
-  | 'unknown_display'
-  | 'wrong_code'
+  'event_not_found' | 'unknown_display' | 'wrong_code'
 
 /** Only the organiser puts a screen on their event, and only on a display the event has. */
 export const vouchForWall = (

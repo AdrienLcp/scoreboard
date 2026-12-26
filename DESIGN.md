@@ -181,6 +181,7 @@ The world comes from the validated wall mockup of 2026-10-31 (direction C, `.han
 Tone is factual and sentence-case. Headings are quiet and muted; the figures do the shouting. The drawn table appears where it carries meaning (the wall, the hall plan, a table's umpire header, the printable QR sheet, a spectator's table card), never as wallpaper; the umpire's two point targets stay big flat buttons, because speed and error-proofing beat illustration there.
 
 **Key Characteristics:**
+
 - Black on white: paper field, white surfaces, navy ink, no dark theme.
 - One orange, as a fill, for what needs a decision now; ink text on it.
 - The table's blue for focus today and for the drawn table on the wall.
@@ -289,6 +290,7 @@ Square corners everywhere: tiles, the summary column, cards, buttons, inputs, ta
 ### Buttons
 
 Plain and confident, one obvious action per screen.
+
 - **Shape:** square.
 - **Secondary (default):** no fill (it shows the ground it sits on), a 2px ink inset edge, ink text 600, 3rem minimum height; hover inverts to an ink fill with white text; pressed scales to 0.985; disabled swaps the edge to silver and the text to dusk.
 - **Primary:** ink fill, white text 700 at 1.0625rem, taller (3.75rem); hover darkens slightly (`brightness(0.92)`); disabled drops to mist grey with dusk text. One per screen.
@@ -375,6 +377,7 @@ The wall mockup (`.handoff/ping-club/assets/wall-mockup/wall.html`, validated 20
 ### State pills (wall)
 
 Square, ~720, ink text, with these words only (no "à valider"):
+
 - **"Manche gagnée"** and **"Match gagné 3–1"**: Decision Orange fill with a check icon.
 - **"Égalité"** (10–10 and beyond): 3px ink inset outline.
 - **"Belle"** (the decider): 3px orange inset outline.
@@ -383,6 +386,7 @@ Square, ~720, ink text, with these words only (no "à valider"):
 ### Tournament wall (Top 12)
 
 One row per pool: an ink plate "Poule N" over its table (rank, a square in the player's club colour with his pool number or the club logo, name over club, pool points in figures; the two going through on mist grey), then the pool's tables. A pool on more than four tables takes as many lines (four side by side at most), its table spanning them; past six lines in all, the open board takes over. The final phase gets its own row once its matches hold tables.
+
 - **As the hall:** when the plan places every table shown in at most three columns and three rows, the pools stack down the left (sharing the height by their length), each table stands at its place in its own white frame, its call starting with its pool ("Poule 1 · 2 – 5"), and the QR takes the free place nearest the stands on the left, or its own column when the tables fill the hall.
 
 ### Team colours

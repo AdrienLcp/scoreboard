@@ -10,9 +10,7 @@ import {
 
 /** Where one game of a score being corrected stands, as the sport's rules read it. */
 export type DraftGame =
-  | { kind: 'won'; side: Side }
-  | { kind: 'playing' }
-  | { kind: 'impossible' }
+  { kind: 'won'; side: Side } | { kind: 'playing' } | { kind: 'impossible' }
 
 /** Ids of a correction tried out on the device, never sent. */
 const DRAFT_START_ID = '00000000-0000-4000-8000-000000000001'

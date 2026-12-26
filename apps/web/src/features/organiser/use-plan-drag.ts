@@ -21,8 +21,7 @@ const DRAG_THRESHOLD_PX = 5
 const RESERVE_REACH_PX = 8
 
 export type DropTarget =
-  | { first: TableNumber; kind: 'block' }
-  | { kind: 'table'; table: TableNumber }
+  { first: TableNumber; kind: 'block' } | { kind: 'table'; table: TableNumber }
 
 type Guides = { guideX: number | null; guideY: number | null }
 
