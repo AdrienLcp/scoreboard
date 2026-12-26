@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Radio, RadioGroup } from 'react-aria-components'
+import { RadioButton, RadioField, RadioGroup } from 'react-aria-components'
 
 import type { Display, EventSetup } from '@scoreboard/protocol/event-setup'
 import type {
@@ -176,26 +176,29 @@ const ScreenBlock: React.FC<{
         value={shown}
       >
         {wallViewSchema.options.map((view) => (
-          <Radio
-            className='screen-view'
+          <RadioField
+            className='screen-view-field'
             isDisabled={view === 'hall' && !sketch.canShowHall}
             key={view}
             value={view}
           >
-            {({ isSelected }) => (
-              <>
-                <WallViewThumbnail sketch={sketch} view={view} />
-                <span className='screen-view-name'>
-                  {isSelected ? <Icon name='check' /> : null}
-                  {translate(
-                    view === 'encounters' && (setup.tournament ?? null) !== null
-                      ? 'organiser.displays.view.pools'
-                      : `organiser.displays.view.${view}`
-                  )}
-                </span>
-              </>
-            )}
-          </Radio>
+            <RadioButton className='screen-view'>
+              {({ isSelected }) => (
+                <>
+                  <WallViewThumbnail sketch={sketch} view={view} />
+                  <span className='screen-view-name'>
+                    {isSelected ? <Icon name='check' /> : null}
+                    {translate(
+                      view === 'encounters' &&
+                        (setup.tournament ?? null) !== null
+                        ? 'organiser.displays.view.pools'
+                        : `organiser.displays.view.${view}`
+                    )}
+                  </span>
+                </>
+              )}
+            </RadioButton>
+          </RadioField>
         ))}
       </RadioGroup>
       {sketch.canShowHall ? null : (
