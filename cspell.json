@@ -1,13 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
-  "ignorePaths": [
-    "dist",
-    "node_modules",
-    "pnpm-lock.yaml",
-    ".wrangler",
-    ".impeccable",
-    "worker-configuration.d.ts"
-  ],
+  "ignorePaths": ["dist", "node_modules", "pnpm-lock.yaml", ".impeccable"],
   "import": ["@cspell/dict-fr-fr/cspell-ext.json"],
   "language": "en,en-GB",
   "overrides": [
@@ -116,6 +109,7 @@
     "MANDIN",
     "MERCERON",
     "MERLET",
+    "miniflare",
     "minmax",
     "MORINEAU",
     "natio",

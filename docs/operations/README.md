@@ -35,7 +35,7 @@ the state was refused (the message says which), `2` a bad option; `ci:watch --no
 | What                  | Where                                                                                                 |
 | --------------------- | ----------------------------------------------------------------------------------------------------- |
 | The app               | https://scoreboard.adrienlcp.com — Cloudflare Worker `scoreboard`, deployed by CI                     |
-| Its configuration     | `apps/worker/wrangler.jsonc`: assets, Durable Objects, custom domain                                  |
+| Its configuration     | `apps/worker/cloudflare.config.ts`: assets, Durable Objects, custom domain                            |
 | Repository            | `AdrienLcp/scoreboard` on GitHub; a push to `main` runs `.github/workflows/ci.yml`                    |
 | Secrets               | The personal Bitwarden account, read at run time; never a file in this repository, never a `.env`     |
 | Worker secrets        | The three Smartping secrets, on the deployed Worker only ([secrets.md](secrets.md), _Worker secrets_) |

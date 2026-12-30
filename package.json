@@ -36,7 +36,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "typecheck": "pnpm -r --parallel exec tsc --noEmit",
+    "typecheck": "pnpm --filter @scoreboard/worker exec cf workers types --quiet && pnpm -r --parallel exec tsc --noEmit",
     "validate": "pnpm lint:ci && pnpm spell && pnpm build && pnpm test",
     "worker:secret": "node scripts/operations/worker-secret.ts"
   },

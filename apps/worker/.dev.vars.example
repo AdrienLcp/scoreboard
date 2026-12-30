@@ -1,5 +1,5 @@
-# Copy to .dev.vars (gitignored) for `wrangler dev`. In production the three
-# SMARTPING_ secrets are set with `wrangler secret put`; SMARTPING_FAKE never is.
+# Copy to .dev.vars (gitignored) for `pnpm dev`. In production the three
+# SMARTPING_ secrets are set as docs/operations/secrets.md says; SMARTPING_FAKE never is.
 
 # The app ID the FFTT issues with the Smartping key.
 SMARTPING_APP_ID=

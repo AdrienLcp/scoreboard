@@ -1,6 +1,8 @@
 import type { EventRooms } from '@/domain/event/event-rooms'
 
-export const eventRoomsOf = (namespace: Env['EVENT_ROOMS']): EventRooms => {
+export const eventRoomsOf = (
+  namespace: Cloudflare.Exports['EventRoom']
+): EventRooms => {
   const roomOf = (eventId: string) =>
     namespace.get(namespace.idFromName(eventId))
 

@@ -82,10 +82,11 @@ jobs:
 
       - name: Deploy
         if: steps.head.outputs.is-head == 'true'
-        run: pnpm --filter @scoreboard/worker exec wrangler deploy
+        run: pnpm --filter @scoreboard/worker run deploy
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_SEND_TELEMETRY: 'false'
 
   # Workflows break at run time: a typo in an expression or a context passes
   # as plain YAML and only fails when the step is reached.

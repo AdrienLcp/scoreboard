@@ -22,9 +22,7 @@ Then:
    pnpm validate
    ```
 
-   Expected: lint, spelling, build and tests all pass. A Wrangler bump
-   fails the worker build until its types are regenerated:
-   `pnpm --filter @scoreboard/worker cf-typegen`. CI then runs
+   Expected: lint, spelling, build and tests all pass. CI then runs
    `pnpm lighthouse`: run it here too.
 3. Commit, then `pnpm ship` ([deploying.md](deploying.md)).
 

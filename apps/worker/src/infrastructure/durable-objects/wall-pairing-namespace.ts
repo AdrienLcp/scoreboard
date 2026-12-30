@@ -1,7 +1,7 @@
 import type { WallPairings } from '@/domain/wall-pairing/wall-pairings'
 
 export const wallPairingsOf = (
-  namespace: Env['WALL_PAIRINGS']
+  namespace: Cloudflare.Exports['WallPairingRoom']
 ): WallPairings => {
   const roomOf = (code: string) => namespace.get(namespace.idFromName(code))
 

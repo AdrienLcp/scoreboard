@@ -1,8 +1,6 @@
-import { mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
-
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createTestHarness } from 'wrangler'
+import { reset } from 'cloudflare:test'
+import { exports } from 'cloudflare:workers'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   clubRecordSchema,
@@ -26,20 +24,13 @@ import {
 import { BEST_OF_3 } from '@scoreboard/protocol/testing/match-formats'
 import { PROTOCOL_VERSION } from '@scoreboard/protocol/version'
 
-const WORKERD_START_TIMEOUT_MS = 120_000
+const WORKER_ORIGIN = 'https://scoreboard.adrienlcp.com'
 
-mkdirSync(resolve(import.meta.dirname, '../../../../web/dist'), {
-  recursive: true
-})
-
-const server = createTestHarness({
-  workers: [
-    { configPath: resolve(import.meta.dirname, '../../../wrangler.jsonc') }
-  ]
-})
+const request = (path: string, init?: RequestInit): Promise<Response> =>
+  exports.default.fetch(new URL(path, WORKER_ORIGIN), init)
 
 const postEvent = (body: string) =>
-  server.fetch(API_ROUTES.events, {
+  request(API_ROUTES.events, {
     body,
     headers: { 'Content-Type': 'application/json' },
     method: 'POST'
@@ -53,10 +44,9 @@ const firstMessageToOrganiser = async ({
   eventId,
   organiserCode
 }: CreatedEvent): Promise<unknown> => {
-  const upgraded = await server.fetch(
-    fillRoute(EVENT_SOCKET_ROUTE, { eventId }),
-    { headers: { Upgrade: 'websocket' } }
-  )
+  const upgraded = await request(fillRoute(EVENT_SOCKET_ROUTE, { eventId }), {
+    headers: { Upgrade: 'websocket' }
+  })
   const socket = upgraded.webSocket
 
   if (upgraded.status !== 101 || socket === null) {
@@ -87,10 +77,9 @@ const helloSocket = async (
   eventId: string,
   credentials: Record<string, unknown>
 ) => {
-  const upgraded = await server.fetch(
-    fillRoute(EVENT_SOCKET_ROUTE, { eventId }),
-    { headers: { Upgrade: 'websocket' } }
-  )
+  const upgraded = await request(fillRoute(EVENT_SOCKET_ROUTE, { eventId }), {
+    headers: { Upgrade: 'websocket' }
+  })
   const socket = upgraded.webSocket
 
   if (upgraded.status !== 101 || socket === null) {
@@ -132,9 +121,7 @@ const helloSocket = async (
   return { nextWhere, socket }
 }
 
-beforeAll(() => server.listen(), WORKERD_START_TIMEOUT_MS)
-beforeEach(() => server.reset(), WORKERD_START_TIMEOUT_MS)
-afterAll(() => server.close(), WORKERD_START_TIMEOUT_MS)
+beforeEach(() => reset())
 
 describe('the worker', () => {
   it('opens an event and hands back its id and organiser code', async () => {
@@ -169,14 +156,14 @@ describe('the worker', () => {
     '/api/nope',
     fillRoute(EVENT_SOCKET_ROUTE, { eventId: 'not-an-id' })
   ])('answers 404 not_found on %s', async (path) => {
-    const response = await server.fetch(path)
+    const response = await request(path)
 
     expect(response.status).toBe(404)
     expect(await errorCodeOf(response)).toBe('not_found')
   })
 
   it('answers 404 on an address that names no page', async () => {
-    const response = await server.fetch('/nope')
+    const response = await request('/nope')
 
     expect(response.status).toBe(404)
     expect(response.headers.get('X-Robots-Tag')).toBe('noindex')
@@ -282,16 +269,14 @@ describe('the wall pairing', () => {
 
   const openPairing = async () =>
     openedWallPairingSchema.parse(
-      await (
-        await server.fetch(API_ROUTES.wallPairings, { method: 'POST' })
-      ).json()
+      await (await request(API_ROUTES.wallPairings, { method: 'POST' })).json()
     ).code
 
   const statusOf = (pairingCode: string) =>
-    server.fetch(fillRoute(API_ROUTES.wallPairing, { pairingCode }))
+    request(fillRoute(API_ROUTES.wallPairing, { pairingCode }))
 
   const claim = (pairingCode: string, body: object) =>
-    server.fetch(fillRoute(API_ROUTES.wallPairingClaim, { pairingCode }), {
+    request(fillRoute(API_ROUTES.wallPairingClaim, { pairingCode }), {
       body: JSON.stringify(body),
       headers: { 'Content-Type': 'application/json' },
       method: 'POST'
@@ -363,7 +348,7 @@ describe('the club store', () => {
   const openClub = async () =>
     createdClubSchema.parse(
       await (
-        await server.fetch(API_ROUTES.clubs, {
+        await request(API_ROUTES.clubs, {
           body: JSON.stringify({ name: 'PPC Angles' }),
           headers: json,
           method: 'POST'
@@ -372,7 +357,7 @@ describe('the club store', () => {
     )
 
   const readClub = (clubCode: string) =>
-    server.fetch(fillRoute(API_ROUTES.club, { clubCode }))
+    request(fillRoute(API_ROUTES.club, { clubCode }))
 
   it('opens a club under its code and gives it back on any device', async () => {
     const { clubCode } = await openClub()
@@ -390,7 +375,7 @@ describe('the club store', () => {
       await (await readClub(clubCode)).json()
     )
     const renamed = { ...record, own: { ...record.own, number: '12850078' } }
-    const saved = await server.fetch(fillRoute(API_ROUTES.club, { clubCode }), {
+    const saved = await request(fillRoute(API_ROUTES.club, { clubCode }), {
       body: JSON.stringify(renamed),
       headers: json,
       method: 'PUT'
@@ -415,7 +400,7 @@ describe('the club logos', () => {
   const openClub = async () =>
     createdClubSchema.parse(
       await (
-        await server.fetch(API_ROUTES.clubs, {
+        await request(API_ROUTES.clubs, {
           body: JSON.stringify({ name: 'PPC Angles' }),
           headers: { 'Content-Type': 'application/json' },
           method: 'POST'
@@ -428,7 +413,7 @@ describe('the club logos', () => {
     body: Uint8Array,
     contentType = 'image/png'
   ) =>
-    server.fetch(fillRoute(API_ROUTES.clubLogos, { clubCode }), {
+    request(fillRoute(API_ROUTES.clubLogos, { clubCode }), {
       body,
       headers: { 'Content-Type': contentType },
       method: 'POST'
@@ -440,11 +425,9 @@ describe('the club logos', () => {
 
   const showLogo = async (clubCode: string, logoUrl: string) => {
     const club = fillRoute(API_ROUTES.club, { clubCode })
-    const record = clubRecordSchema.parse(
-      await (await server.fetch(club)).json()
-    )
+    const record = clubRecordSchema.parse(await (await request(club)).json())
 
-    await server.fetch(club, {
+    await request(club, {
       body: JSON.stringify({ ...record, own: { ...record.own, logoUrl } }),
       headers: { 'Content-Type': 'application/json' },
       method: 'PUT'
@@ -461,7 +444,7 @@ describe('the club logos', () => {
 
     expect(logoUrl).not.toContain(clubCode)
 
-    const served = await server.fetch(logoUrl)
+    const served = await request(logoUrl)
 
     expect(served.status).toBe(200)
     expect(served.headers.get('Content-Type')).toBe('image/png')
@@ -498,7 +481,7 @@ describe('the club logos', () => {
     ['a malformed room id', 'not-a-room'],
     ['a room id no club drew', '0'.repeat(64)]
   ])('answers 404 on a logo behind %s', async (_, roomId) => {
-    const served = await server.fetch(
+    const served = await request(
       fillRoute(API_ROUTES.logo, { logoId: crypto.randomUUID(), roomId })
     )
 
@@ -509,7 +492,7 @@ describe('the club logos', () => {
     const logoUrl = await uploadedLogoUrl(await openClub())
     const unknownLogoUrl = logoUrl.replace(/[^/]+$/, crypto.randomUUID())
 
-    expect((await server.fetch(unknownLogoUrl)).status).toBe(404)
+    expect((await request(unknownLogoUrl)).status).toBe(404)
   })
 
   it('keeps a fresh logo the record does not show yet beside the one it shows', async () => {
@@ -519,8 +502,8 @@ describe('the club logos', () => {
     const unsaved = await uploadedLogoUrl(clubCode)
     const latest = await uploadedLogoUrl(clubCode)
 
-    expect((await server.fetch(shown)).status).toBe(200)
-    expect((await server.fetch(unsaved)).status).toBe(200)
-    expect((await server.fetch(latest)).status).toBe(200)
+    expect((await request(shown)).status).toBe(200)
+    expect((await request(unsaved)).status).toBe(200)
+    expect((await request(latest)).status).toBe(200)
   })
 })

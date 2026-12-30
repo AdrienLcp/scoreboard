@@ -1,7 +1,7 @@
 # Deploying
 
 The CI workflow validates every push to `main`; once its `validate` and
-`actionlint` jobs pass, the `deploy` job runs `wrangler deploy` on the Worker
+`actionlint` jobs pass, the `deploy` job runs `cf deploy` on the Worker
 `scoreboard`. There is no staging: a green push is live. No run is cancelled:
 a run whose commit is no longer the head of `main` when it reaches the deploy
 skips that step, so an older commit never replaces a newer one. Shipping is
@@ -42,11 +42,5 @@ pnpm ship
 ```
 
 Faster, while the fix is prepared: put the previous version back at once,
-with no build (unlocked as in [secrets.md](secrets.md), _Unlocking_):
-
-```powershell
-$env:CLOUDFLARE_ACCOUNT_ID = "431a529079f2d76802b95056e39950f0"; $env:CLOUDFLARE_API_TOKEN = bw get password "Cloudflare Pages token"; pnpm --filter @scoreboard/worker exec wrangler rollback
-```
-
-Or the dashboard: _Workers & Pages → scoreboard → Deployments_, a previous
+with no build. In the Cloudflare dashboard: _Workers & Pages → scoreboard → Deployments_, a previous
 version → _Rollback_. The next deploy replaces the rollback.

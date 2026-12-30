@@ -2,7 +2,7 @@
 
 One Cloudflare Worker serves everything: the built web app as static assets,
 and the API and sockets through its code. All of it is declared in
-`apps/worker/wrangler.jsonc`; there is no staging, every push to `main` that
+`apps/worker/cloudflare.config.ts`; there is no staging, every push to `main` that
 passes CI goes live.
 
 | Piece       | Provider                                | Identifier                                                                                         |
@@ -21,23 +21,20 @@ Cloudflare, and the Worker's own Smartping secrets, are covered in
 
 ## Create or recreate it
 
-Nothing to run apart from a deploy: `wrangler deploy` creates the Worker if it
-is missing, applies the Durable Object migrations, and creates the custom
+Nothing to run apart from a deploy: `cf deploy` creates the Worker if it
+is missing, creates any new Durable Object class, and creates the custom
 domain with its DNS record. After deleting the Worker by mistake, re-run the
 last CI run (`gh run rerun <id>`) or deploy by hand (below), then set the
 Worker secrets again ([secrets.md](secrets.md), _Worker secrets_): they are
 deleted with the Worker. The domain answers once its certificate is issued, a
 few minutes after the first deploy.
 
-A new Durable Object class takes its own entry in `migrations`, with the next
-tag; the free plan only offers `new_sqlite_classes`.
+A new Durable Object class takes its own entry in `exports`, with
+`storage: 'sqlite'`: the free plan offers no other. A live class stays declared:
+removing it, renaming it or marking it `deleted` touches its data.
 
-After any change to `wrangler.jsonc`, regenerate the binding types and commit
-`apps/worker/worker-configuration.d.ts` (the worker build checks them):
-
-```powershell
-pnpm --filter @scoreboard/worker cf-typegen
-```
+The binding types follow `cloudflare.config.ts` by themselves: `typecheck`
+generates them in `apps/worker/.cloudflare`, outside git.
 
 ## Worker secrets
 
@@ -48,9 +45,8 @@ secret, set from its entry:
 pnpm worker:secret <NAME> "<entry>"
 ```
 
-Expected: Wrangler's `Success! Uploaded secret <NAME>`, then
-`worker:secret: <NAME> set from "<entry>"`. The value goes from Bitwarden to
-Wrangler without being printed; `--dry-run` checks both entries and sets
+Expected: `worker:secret: <NAME> set from "<entry>"`. The value goes from Bitwarden to
+`cf` without being printed; `--dry-run` checks both entries and sets
 nothing. The three Smartping secrets are in no vault and are set by hand
 ([secrets.md](secrets.md), _Worker secrets_).
 
@@ -65,7 +61,7 @@ pnpm install --frozen-lockfile; pnpm build
 ```
 
 ```powershell
-$env:CLOUDFLARE_ACCOUNT_ID = "431a529079f2d76802b95056e39950f0"; $env:CLOUDFLARE_API_TOKEN = bw get password "Cloudflare Pages token"; pnpm --filter @scoreboard/worker exec wrangler deploy
+$env:CLOUDFLARE_ACCOUNT_ID = "431a529079f2d76802b95056e39950f0"; $env:CLOUDFLARE_API_TOKEN = bw get password "Cloudflare Pages token"; pnpm --filter @scoreboard/worker run deploy
 ```
 
 Expected: `Uploaded scoreboard`, then `scoreboard.adrienlcp.com (custom domain)`.

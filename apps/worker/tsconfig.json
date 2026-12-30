@@ -5,8 +5,12 @@
       "@scoreboard/core/*": ["../../packages/core/src/*"],
       "@scoreboard/protocol/*": ["../../packages/protocol/src/*"]
     },
-    "types": ["./worker-configuration.d.ts", "node"]
+    "types": [
+      "./.cloudflare/types/index.d.ts",
+      "@cloudflare/vitest-plugin/types",
+      "node"
+    ]
   },
   "extends": "../../tsconfig.json",
-  "include": ["scripts", "src", "vitest.config.ts", "worker-configuration.d.ts"]
+  "include": ["scripts", "src", "*.ts"]
 }

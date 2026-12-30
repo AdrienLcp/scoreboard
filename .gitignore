@@ -4,8 +4,8 @@
 
 *.tsbuildinfo
 
-# Wrangler's local state: the Durable Object's SQLite files and build cache.
-**/.wrangler
+# cf's build output, its generated types, and the Durable Objects' local SQLite files.
+.cloudflare
 *.dev.vars
 
 .claude/settings.local.json

@@ -82,7 +82,7 @@ On a machine with the personal account only, drop the first assignment.
 
 The `deploy` job of `.github/workflows/ci.yml` reads two repository secrets,
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Without them its
-`wrangler deploy` step fails; it is not skipped.
+`cf deploy` step fails; it is not skipped.
 
 Prerequisites: the Bitwarden setup above; the entries `Github PAT` and
 `Cloudflare Pages token`.
@@ -123,11 +123,11 @@ $env:CLOUDFLARE_ACCOUNT_ID = "431a529079f2d76802b95056e39950f0"; $env:CLOUDFLARE
 ```
 
 ```powershell
-pnpm --filter @scoreboard/worker exec wrangler secret put SMARTPING_APP_ID
+Read-Host -MaskInput SMARTPING_APP_ID | pnpm --filter @scoreboard/worker exec cf workers secrets update SMARTPING_APP_ID --worker scoreboard --type secret_text
 ```
 
 and the same for `SMARTPING_PASSWORD` and `SMARTPING_SERIAL`; each asks for
-its value. Expected: `Success! Uploaded secret <NAME>`. Close the terminal
+its value. Close the terminal
 afterwards: it holds the token. `SMARTPING_FAKE` never goes on the Worker: it
 is for `.dev.vars` only.
 

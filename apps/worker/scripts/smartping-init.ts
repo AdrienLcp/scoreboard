@@ -91,7 +91,7 @@ console.info(`Serial registered: ${serial}
    SMARTPING_SERIAL=${serial}
 
 2. Set the three secrets on the deployed worker (each command asks for its value):
-   pnpm --filter @scoreboard/worker exec wrangler secret put SMARTPING_APP_ID
-   pnpm --filter @scoreboard/worker exec wrangler secret put SMARTPING_PASSWORD
-   pnpm --filter @scoreboard/worker exec wrangler secret put SMARTPING_SERIAL
+   Read-Host -MaskInput SMARTPING_APP_ID | pnpm --filter @scoreboard/worker exec cf workers secrets update SMARTPING_APP_ID --worker scoreboard --type secret_text
+   Read-Host -MaskInput SMARTPING_PASSWORD | pnpm --filter @scoreboard/worker exec cf workers secrets update SMARTPING_PASSWORD --worker scoreboard --type secret_text
+   Read-Host -MaskInput SMARTPING_SERIAL | pnpm --filter @scoreboard/worker exec cf workers secrets update SMARTPING_SERIAL --worker scoreboard --type secret_text
 `)

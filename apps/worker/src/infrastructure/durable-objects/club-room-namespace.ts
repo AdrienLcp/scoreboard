@@ -1,6 +1,6 @@
 import type { Clubs } from '@/domain/club/clubs'
 
-export const clubsOf = (namespace: Env['CLUB_ROOMS']): Clubs => {
+export const clubsOf = (namespace: Cloudflare.Exports['ClubRoom']): Clubs => {
   const roomOf = (code: string) => namespace.get(namespace.idFromName(code))
 
   /** An id this namespace never drew is refused by `idFromString`, as an unknown room. */

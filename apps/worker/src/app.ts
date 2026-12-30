@@ -1,3 +1,4 @@
+import { exports } from 'cloudflare:workers'
 import { Hono } from 'hono'
 
 import { API_PREFIX, SOCKET_PREFIX } from '@scoreboard/protocol/routes'
@@ -25,8 +26,8 @@ export const createApp = (): WorkerApp => {
 
   app.use(async (context, next) => {
     context.set('assets', context.env.ASSETS)
-    context.set('clubs', clubsOf(context.env.CLUB_ROOMS))
-    context.set('eventRooms', eventRoomsOf(context.env.EVENT_ROOMS))
+    context.set('clubs', clubsOf(exports.ClubRoom))
+    context.set('eventRooms', eventRoomsOf(exports.EventRoom))
     context.set(
       'federation',
       federationOf({
@@ -36,7 +37,7 @@ export const createApp = (): WorkerApp => {
         settings: context.env
       })
     )
-    context.set('wallPairings', wallPairingsOf(context.env.WALL_PAIRINGS))
+    context.set('wallPairings', wallPairingsOf(exports.WallPairingRoom))
     await next()
   })
 

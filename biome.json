@@ -34,12 +34,7 @@
   },
   "extends": ["@adrienlcp/biome-config", "@adrienlcp/biome-config/react"],
   "files": {
-    "includes": [
-      "!.claude/skills",
-      "!.impeccable",
-      "!**/.wrangler",
-      "!**/worker-configuration.d.ts"
-    ]
+    "includes": ["!.claude/skills", "!.impeccable", "!**/.cloudflare"]
   },
   "linter": {
     "rules": {
