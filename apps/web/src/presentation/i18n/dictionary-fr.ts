@@ -130,6 +130,7 @@ export const FR_DICTIONARY = defineDictionary({
     protocol_version_mismatch: 'Cette page n’est plus à jour. Rechargez-la.',
     screen: {
       home: 'Retour à l’accueil',
+      reload: 'Recharger',
       title: 'Quelque chose s’est mal passé'
     },
     wrong_code: 'Ce code ne correspond à aucune table.'

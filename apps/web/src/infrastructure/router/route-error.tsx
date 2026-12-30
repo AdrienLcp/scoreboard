@@ -1,5 +1,7 @@
+import { reloadPage } from '@adrienlcp/browser'
 import type React from 'react'
 
+import { Button } from '@/presentation/components/button'
 import { TextLink } from '@/presentation/components/link'
 import { MessagePage } from '@/presentation/components/message-page'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
@@ -16,6 +18,9 @@ export const ErrorScreen: React.FC = () => {
 
   return (
     <MessagePage detail={failure} title={translate('error.screen.title')}>
+      <Button onPress={reloadPage} variant='primary'>
+        {translate('error.screen.reload')}
+      </Button>
       <TextLink href={paths.home}>{translate('error.screen.home')}</TextLink>
     </MessagePage>
   )
